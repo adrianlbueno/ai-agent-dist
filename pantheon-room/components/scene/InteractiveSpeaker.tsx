@@ -11,8 +11,8 @@ type RadioStation = {
   url_resolved: string;
 };
 
-const SAO_PAULO_RADIO_API =
-  "https://de1.api.radio-browser.info/json/stations/search?countrycode=BR&state=Sao%20Paulo&hidebroken=true&limit=40";
+const CUENCA_RADIO_API =
+  "https://de1.api.radio-browser.info/json/stations/search?countrycode=EC&hidebroken=true&limit=40&order=clickcount&reverse=true";
 
 const ERROR_SOUND_URL = "/bbc_telephones_07070088.mp3";
 
@@ -85,7 +85,7 @@ export function InteractiveSpeaker({ position }: InteractiveSpeakerProps) {
   const loadStations = async () => {
     if (stations.length > 0) return stations;
 
-    const response = await fetch(SAO_PAULO_RADIO_API);
+    const response = await fetch(CUENCA_RADIO_API);
     const data: RadioStation[] = await response.json();
 
     const validStations = data.filter((station) => station.url_resolved);
@@ -178,12 +178,12 @@ export function InteractiveSpeaker({ position }: InteractiveSpeakerProps) {
       onPointerEnter={openPanel}
       onPointerLeave={closePanelSoon}
     >
-      <mesh>
+      <mesh castShadow receiveShadow>
         <boxGeometry args={[0.25, 0.5, 0.25]} />
         <meshStandardMaterial color="#ffffff" />
       </mesh>
 
-      <mesh position={[0, 0.08, 0.13]}>
+      <mesh position={[0, 0.08, 0.13]} castShadow receiveShadow>
         <circleGeometry args={[0.08, 32]} />
         <meshStandardMaterial color="#222" />
       </mesh>

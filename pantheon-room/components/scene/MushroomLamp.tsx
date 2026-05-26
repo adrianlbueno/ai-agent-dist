@@ -9,8 +9,8 @@ export function MushroomLampDesk() {
   const [isLightOn, setIsLightOn] = useState(true);
 
   return (
-    <group position={[-3.4, 0, -1]} rotation={[0, Math.PI / 2, 0]}>
-      <mesh position={[0, 0.22, 0]}>
+    <group position={[-3.6, 0, -0.3]} rotation={[0, Math.PI / 2, 0]}>
+      <mesh position={[0, 0.22, 0]} castShadow receiveShadow>
         <boxGeometry args={[0.45, 0.44, 0.45]} />
         <meshStandardMaterial color="#7fff16" />
       </mesh>
@@ -21,6 +21,8 @@ export function MushroomLampDesk() {
         onPointerEnter={() => setIsDrawerHovered(true)}
         onPointerLeave={() => setIsDrawerHovered(false)}
         onClick={() => setIsDrawerOpen((prev) => !prev)}
+        castShadow
+        receiveShadow
       >
         <boxGeometry args={[0.34, 0.12, 0.04]} />
         <meshStandardMaterial color="#f9f9f9" />
@@ -35,7 +37,11 @@ export function MushroomLampDesk() {
       </mesh>
 
       {/* Handle */}
-      <mesh position={[0, 0.3, isDrawerOpen ? 0.45 : 0.26]}>
+      <mesh
+        position={[0, 0.3, isDrawerOpen ? 0.45 : 0.26]}
+        castShadow
+        receiveShadow
+      >
         <boxGeometry args={[0.18, 0.015, 0.01]} />
         <meshStandardMaterial
           color="#ff66aa"
@@ -45,7 +51,7 @@ export function MushroomLampDesk() {
       </mesh>
 
       {/* Lamp stem */}
-      <mesh position={[0, 0.55, 0]}>
+      <mesh position={[0, 0.55, 0]} castShadow receiveShadow>
         <cylinderGeometry args={[0.055, 0.07, 0.28, 24]} />
         <meshStandardMaterial color="#f5e6c8" />
       </mesh>
@@ -56,6 +62,8 @@ export function MushroomLampDesk() {
         onPointerEnter={() => setIsLampHovered(true)}
         onPointerLeave={() => setIsLampHovered(false)}
         onClick={() => setIsLightOn((prev) => !prev)}
+        castShadow
+        receiveShadow
       >
         <sphereGeometry args={[0.22, 32, 32, 0, Math.PI * 2, 0, Math.PI / 2]} />
 

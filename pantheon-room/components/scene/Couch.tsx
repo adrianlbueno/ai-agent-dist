@@ -2,38 +2,34 @@ export function Couch() {
   return (
     <group position={[1.5, 0, 1.8]} rotation={[0, Math.PI, 0]}>
       {/* Base */}
-      <mesh position={[0, 0.35, 0]}>
+      <mesh position={[0, 0.35, 0]} castShadow receiveShadow>
         <boxGeometry args={[2.2, 0.45, 0.9]} />
-        <meshStandardMaterial color="#1b1b2f" />
+        <meshStandardMaterial color="#9b9be0" />
       </mesh>
-
       {/* Backrest */}
-      <mesh position={[0, 0.8, -0.38]}>
+      <mesh position={[0, 0.8, -0.38]} castShadow receiveShadow>
         <boxGeometry args={[2.2, 0.7, 0.18]} />
         <meshStandardMaterial
-          color="#23233a"
+          color="#9b9be0"
           emissive="#5522aa"
           emissiveIntensity={0.15}
         />
       </mesh>
-
       {/* Left arm */}
-      <mesh position={[-1.02, 0.62, 0]}>
+      <mesh position={[-1.02, 0.62, 0]} castShadow receiveShadow>
         <boxGeometry args={[0.18, 0.55, 0.9]} />
-        <meshStandardMaterial color="#202035" />
+        <meshStandardMaterial color="#9b9be0" />
       </mesh>
-
       {/* Right arm */}
-      <mesh position={[1.02, 0.62, 0]}>
+      <mesh position={[1.02, 0.62, 0]} castShadow receiveShadow>
         <boxGeometry args={[0.18, 0.55, 0.9]} />
-        <meshStandardMaterial color="#202035" />
+        <meshStandardMaterial color="#9b9be0" />
       </mesh>
 
-      {/* Cushions */}
       {[-0.55, 0.55].map((x) => (
-        <mesh key={x} position={[x, 0.55, 0.02]}>
+        <mesh key={x} position={[x, 0.55, 0.02]} castShadow receiveShadow>
           <boxGeometry args={[0.85, 0.18, 0.75]} />
-          <meshStandardMaterial color="#3a2f66" />
+          <meshStandardMaterial color="#c2b834" />
         </mesh>
       ))}
 

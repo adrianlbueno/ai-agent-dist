@@ -2,8 +2,10 @@
 
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
-import { Bed, DeskSetup, NeonLights } from "./DeskSetup";
+import { DeskSetup } from "./DeskSetup";
 import { AndeanPoster } from "./AndeanPoster";
+import { Bed } from "./scene/Bed";
+import { NeonLights } from "./scene/NeonLights";
 import { MushroomLampDesk } from "./scene/MushroomLamp";
 import { WomanStatue } from "./scene/WomanStatue";
 import { ProgrammingChair } from "./scene/ProgrammingChair";
@@ -18,57 +20,57 @@ function Room() {
   return (
     <group>
       {/* Main room floor */}
-      <mesh position={[0, -0.05, 0]}>
+      <mesh position={[0, -0.05, 0]} receiveShadow>
         <boxGeometry args={[8, 0.1, 7]} />
-        <meshStandardMaterial color="#937575" />
+        <meshStandardMaterial color="#fdbebe" />
       </mesh>
 
       {/* Left entrance/bathroom area floor */}
-      <mesh position={[-4.5, -0.05, 2.2]}>
+      <mesh position={[-4.5, -0.05, 2.2]} receiveShadow>
         <boxGeometry args={[3, 0.1, 3.4]} />
-        <meshStandardMaterial color="#937575" />
+        <meshStandardMaterial color="#fbfbfbae" />
       </mesh>
 
       {/* Back wall */}
-      <mesh position={[0, 2.5, -3.5]}>
+      <mesh position={[0, 2.5, -3.5]} receiveShadow>
         <boxGeometry args={[8, 5, 0.1]} />
-        <meshStandardMaterial color="#df5a5a" />
+        <meshStandardMaterial color="#ffeeee" />
       </mesh>
 
       {/* Right wall */}
-      <mesh position={[4, 2.5, 0]}>
+      <mesh position={[4, 2.5, 0]} receiveShadow>
         <boxGeometry args={[0.1, 5, 7]} />
-        <meshStandardMaterial color="#937575" />
+        <meshStandardMaterial color="#ffeeee" />
       </mesh>
 
       {/* Bottom wall */}
-      <mesh position={[0, 2.5, 3.5]}>
+      <mesh position={[0, 2.5, 3.5]} receiveShadow>
         <boxGeometry args={[8, 5, 0.1]} />
-        <meshStandardMaterial color="#937575" />
+        <meshStandardMaterial color="#ffeeee" />
       </mesh>
 
       {/* Left upper wall */}
-      <mesh position={[-4, 2.5, -1]}>
+      <mesh position={[-4, 2.5, -1]} receiveShadow>
         <boxGeometry args={[0.1, 5, 5]} />
-        <meshStandardMaterial color="#937575" />
+        <meshStandardMaterial color="#ffeeee" />
       </mesh>
 
       {/* Left entrance wall */}
-      <mesh position={[-6, 2.5, 2.2]}>
+      <mesh position={[-6, 2.5, 2.2]} receiveShadow>
         <boxGeometry args={[0.1, 5, 3.4]} />
-        <meshStandardMaterial color="#937575" />
+        <meshStandardMaterial color="#ffeeee" />
       </mesh>
 
       {/* Inner vertical wall */}
-      <mesh position={[-3, 2.5, 2.2]}>
+      <mesh position={[-3, 2.5, 2.2]} receiveShadow>
         <boxGeometry args={[0.1, 5, 3.4]} />
-        <meshStandardMaterial color="#937575" />
+        <meshStandardMaterial color="#ffeeee" />
       </mesh>
 
       {/* Inner horizontal wall */}
-      <mesh position={[-4.5, 2.5, 0.5]}>
+      <mesh position={[-4.5, 2.5, 0.5]} receiveShadow>
         <boxGeometry args={[3, 5, 0.1]} />
-        <meshStandardMaterial color="#937575" />
+        <meshStandardMaterial color="#ffeeee" />
       </mesh>
     </group>
   );
@@ -77,11 +79,22 @@ function Room() {
 export function PantheonRoom() {
   return (
     <div style={{ width: "100vw", height: "100vh", overflow: "hidden" }}>
-      <Canvas style={{ width: "100%", height: "100%", display: "block" }}>
-        <color attach="background" args={["#050510"]} />
+      <Canvas
+        style={{ width: "100%", height: "100%", display: "block" }}
+        shadows
+      >
+        <color attach="background" args={["#9ac07f"]} />
 
         <ambientLight intensity={0.25} />
-        <pointLight position={[2, 4, 2]} intensity={1.5} />
+        <pointLight
+          position={[2, 4, 2]}
+          intensity={1.5}
+          castShadow
+          shadow-mapSize-width={1024}
+          shadow-mapSize-height={1024}
+          shadow-radius={8}
+          shadow-bias={-0.0005}
+        />
 
         <Room />
         <Bed />

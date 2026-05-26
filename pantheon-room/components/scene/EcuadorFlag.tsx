@@ -3,7 +3,7 @@ import { Html } from "@react-three/drei";
 export function EcuadorFlag() {
   return (
     <group position={[1.3, 1.4, 3.34]}>
-      <mesh position={[0, 0, -0.02]}>
+      <mesh position={[0, 0, -0.02]} castShadow receiveShadow>
         <boxGeometry args={[2.6, 1.6, 0.04]} />
 
         <meshStandardMaterial emissiveIntensity={0.25} />

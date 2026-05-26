@@ -1,3 +1,4 @@
+import { Html } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
@@ -75,7 +76,7 @@ export function WomanStatue() {
 
   return (
     <group ref={womanRef} position={[1.5, 0, 1]}>
-      <mesh position={[0, 1, 0]}>
+      <mesh position={[0, 1, 0]} castShadow receiveShadow>
         <capsuleGeometry args={[0.22, 1.1, 8, 16]} />
         <meshStandardMaterial
           color="#ff99cc"
@@ -87,7 +88,7 @@ export function WomanStatue() {
       </mesh>
 
       {/* Head */}
-      <mesh position={[0, 1.9, 0]}>
+      <mesh position={[0, 1.9, 0]} castShadow receiveShadow>
         <sphereGeometry args={[0.18, 32, 32]} />
         <meshStandardMaterial
           color="#ffd6e7"
@@ -98,7 +99,7 @@ export function WomanStatue() {
 
       {isThinking && (
         <group position={[0.45, 2.5, 0]}>
-          <mesh position={[-0.18, -0.18, 0]}>
+          <mesh position={[-0.18, -0.18, 0]} castShadow>
             <sphereGeometry args={[0.04, 16, 16]} />
             <meshStandardMaterial
               color="#ffffff"
@@ -107,7 +108,7 @@ export function WomanStatue() {
             />
           </mesh>
 
-          <mesh position={[-0.05, -0.05, 0]}>
+          <mesh position={[-0.05, -0.05, 0]} castShadow>
             <sphereGeometry args={[0.06, 16, 16]} />
             <meshStandardMaterial
               color="#ffffff"
@@ -116,7 +117,7 @@ export function WomanStatue() {
             />
           </mesh>
 
-          <mesh>
+          <mesh castShadow>
             <sphereGeometry args={[0.28, 32, 32]} />
             <meshStandardMaterial
               color="#ffffff"
@@ -126,6 +127,20 @@ export function WomanStatue() {
               opacity={0.9}
             />
           </mesh>
+          <Html center>
+            <div
+              style={{
+                color: "#5cfc00",
+                fontWeight: "bold",
+                fontSize: "18px",
+                fontFamily: "monospace",
+                userSelect: "none",
+                whiteSpace: "nowrap",
+              }}
+            >
+              whats up with my bed?
+            </div>
+          </Html>
         </group>
       )}
 

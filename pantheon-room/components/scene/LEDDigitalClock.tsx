@@ -43,13 +43,13 @@ export function LEDDigitalClock() {
   return (
     <group position={[3.2, 3.8, -3]} ref={clockRef}>
       {/* Clock enclosure */}
-      <mesh>
+      <mesh castShadow receiveShadow>
         <boxGeometry args={[0.65, 0.35, 0.08]} />
         <meshStandardMaterial color="#0a0a1a" metalness={0.8} roughness={0.2} />
       </mesh>
 
       {/* Display screen background */}
-      <mesh position={[0, 0, 0.05]}>
+      <mesh position={[0, 0, 0.05]} castShadow receiveShadow>
         <boxGeometry args={[0.6, 0.3, 0.02]} />
         <meshStandardMaterial color="#000a0a" metalness={0.3} roughness={0.5} />
       </mesh>
@@ -69,11 +69,12 @@ export function LEDDigitalClock() {
           6,
         ]}
         position={[0, 0, 0.06]}
+        castShadow
       />
 
       {/* Decorative segment bars for visual depth */}
       {[-0.25, -0.05, 0.15, 0.35].map((x, idx) => (
-        <mesh key={idx} position={[x, 0, 0.06]}>
+        <mesh key={idx} position={[x, 0, 0.06]} castShadow receiveShadow>
           <boxGeometry args={[0.02, 0.18, 0.01]} />
           <meshStandardMaterial
             color="#00aa66"
@@ -84,7 +85,7 @@ export function LEDDigitalClock() {
       ))}
 
       {/* Clock frame accent */}
-      <mesh position={[-0.325, 0, 0.04]}>
+      <mesh position={[-0.325, 0, 0.04]} castShadow receiveShadow>
         <boxGeometry args={[0.02, 0.35, 0.06]} />
         <meshStandardMaterial
           color="#ff00ff"
@@ -93,7 +94,7 @@ export function LEDDigitalClock() {
         />
       </mesh>
 
-      <mesh position={[0.325, 0, 0.04]}>
+      <mesh position={[0.325, 0, 0.04]} castShadow receiveShadow>
         <boxGeometry args={[0.02, 0.35, 0.06]} />
         <meshStandardMaterial
           color="#ff00ff"

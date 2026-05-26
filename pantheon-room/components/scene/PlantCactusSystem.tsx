@@ -96,13 +96,13 @@ export function PlantCactusSystem() {
   const createTrailingPlant = () => (
     <group ref={plant2Ref} position={[3, 2.5, -3]}>
       {/* Pot */}
-      <mesh position={[0, 0, 0]}>
+      <mesh position={[0, 0, 0]} castShadow receiveShadow>
         <cylinderGeometry args={[0.12, 0.14, 0.12, 16]} />
         <meshStandardMaterial color="#4a3a2a" metalness={0.2} roughness={0.8} />
       </mesh>
 
       {/* Soil */}
-      <mesh position={[0, 0.035, 0]}>
+      <mesh position={[0, 0.035, 0]} castShadow receiveShadow>
         <cylinderGeometry args={[0.11, 0.11, 0.03, 16]} />
         <meshStandardMaterial color="#2a1a0a" />
       </mesh>
@@ -118,13 +118,18 @@ export function PlantCactusSystem() {
           ]}
         >
           {/* Leaf */}
-          <mesh rotation={[0, i * 0.3, 0.3]}>
+          <mesh rotation={[0, i * 0.3, 0.3]} castShadow receiveShadow>
             <boxGeometry args={[0.08, 0.06, 0.02]} />
             <meshStandardMaterial color="#1a3a1a" />
           </mesh>
 
           {/* Leaf glow */}
-          <mesh position={[0, 0, 0.015]} rotation={[0, i * 0.3, 0.3]}>
+          <mesh
+            position={[0, 0, 0.015]}
+            rotation={[0, i * 0.3, 0.3]}
+            castShadow
+            receiveShadow
+          >
             <boxGeometry args={[0.065, 0.04, 0.01]} />
             <meshStandardMaterial
               color="#00ff88"
