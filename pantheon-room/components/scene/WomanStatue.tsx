@@ -1,4 +1,4 @@
-import { Html } from "@react-three/drei";
+import { Html, useTexture } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
@@ -14,6 +14,8 @@ export function WomanStatue() {
   const womanRef = useRef<THREE.Group>(null);
   const [isThinking, setIsThinking] = useState(false);
   const [isDancing, setIsDancing] = useState(false);
+
+  const sombreroTexture = useTexture("/pillow.jpg");
 
   useEffect(() => {
     const handleMusicState = (event: Event) => {
