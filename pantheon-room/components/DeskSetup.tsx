@@ -1,3 +1,4 @@
+import { DjSet } from "./scene/DjSet";
 import { InteractiveSpeaker } from "./scene/InteractiveSpeaker";
 import { Html } from "@react-three/drei";
 export function DeskSetup() {
@@ -72,6 +73,7 @@ export function DeskSetup() {
         <boxGeometry args={[1.1, 0.08, 0.35]} />
         <meshStandardMaterial color="#111" />
       </mesh>
+      <DjSet />
     </group>
   );
 }

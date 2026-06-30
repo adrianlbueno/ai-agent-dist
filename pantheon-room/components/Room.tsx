@@ -104,7 +104,7 @@ export function PantheonRoom() {
         <DeskSetup />
         <ProgrammingChair />
         <CyberpunkWindow />
-        {/* <EcuadorFlag /> */}
+        <EcuadorFlag />
         <Couch />
         <CoffeeTable />
         <AndeanPoster />

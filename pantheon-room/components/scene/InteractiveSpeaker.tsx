@@ -1,6 +1,6 @@
 import { Html } from "@react-three/drei";
 import { ThreeElements } from "@react-three/fiber";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type InteractiveSpeakerProps = {
   position: ThreeElements["group"]["position"];
@@ -171,6 +171,35 @@ export function InteractiveSpeaker({ position }: InteractiveSpeakerProps) {
     const audio = getAudio();
     audio.volume = value / 100;
   };
+
+  useEffect(() => {
+    const handleDjMix = async (event: Event) => {
+      const customEvent = event as CustomEvent<{
+        isMixing: boolean;
+        audio?: HTMLAudioElement;
+      }>;
+
+      if (!customEvent.detail.isMixing) {
+        setIsPlaying(false);
+        return;
+      }
+
+      const sharedAudio = customEvent.detail.audio;
+
+      if (!sharedAudio) return;
+
+      audioRef.current = sharedAudio;
+
+      setCurrentStationName("LIVE DJ MIX");
+      setIsPlaying(true);
+    };
+
+    window.addEventListener("pantheon:dj-mix", handleDjMix);
+
+    return () => {
+      window.removeEventListener("pantheon:dj-mix", handleDjMix);
+    };
+  }, []);
 
   return (
     <group
