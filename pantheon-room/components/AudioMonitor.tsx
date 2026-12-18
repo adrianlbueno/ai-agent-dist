@@ -56,7 +56,7 @@ function Readout({ output, enabled }: Props) {
   let hint = "";
   if (source?.kind === "radio") hint = "Radio bypasses the DJ analyzer.";
   else if (status === "loading") hint = "Starting DJ mix…";
-  else if (status !== "playing") hint = "Press MIX on the DJ deck to test.";
+  else if (status !== "playing") hint = "Open DJ and press Play mix to test.";
   else if (!output) hint = "Native playback has no analyzer.";
   else if (!enabled) hint = "Turn on reactive lights to analyze.";
   else if (current && !values) hint = "DJ analysis unavailable.";

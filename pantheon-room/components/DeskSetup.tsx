@@ -1,7 +1,8 @@
 import { DjSet } from "./scene/interactive/DjSet";
 import { InteractiveSpeaker } from "./scene/interactive/InteractiveSpeaker";
 import { Html } from "@react-three/drei";
-export function DeskSetup() {
+
+export function DeskSetup({ onSelect }: { onSelect: (mode: "radio" | "dj") => void }) {
   return (
     <group position={[1.8, 0, -2.8]}>
       <mesh position={[0, 0.75, 0]} castShadow receiveShadow>
@@ -28,7 +29,7 @@ export function DeskSetup() {
             />
           </mesh>
 
-          <Html transform position={[0, 0, 0.031]} scale={0.18} center>
+          <Html transform pointerEvents="none" position={[0, 0, 0.031]} scale={0.18} center>
             <div className="h-[180px] w-[300px] overflow-hidden rounded bg-black p-3 shadow-[0_0_30px_rgba(0,255,120,0.4)]">
               <div className="mb-3 h-3 w-24 rounded bg-green-400/80" />
 
@@ -66,14 +67,14 @@ export function DeskSetup() {
       ))}
 
       {[-1.35, 1.35].map((x) => (
-        <InteractiveSpeaker key={x} position={[x, 1.15, -0.15]} />
+        <InteractiveSpeaker key={x} onSelect={onSelect} position={[x, 1.15, -0.15]} />
       ))}
 
       <mesh position={[0, 0.88, 0.15]} castShadow receiveShadow>
         <boxGeometry args={[1.1, 0.08, 0.35]} />
         <meshStandardMaterial color="#252c43" metalness={0.44} roughness={0.35} />
       </mesh>
-      <DjSet />
+      <DjSet onSelect={onSelect} />
     </group>
   );
 }

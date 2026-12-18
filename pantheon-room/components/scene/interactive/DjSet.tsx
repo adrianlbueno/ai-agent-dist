@@ -1,28 +1,23 @@
-import { Html } from "@react-three/drei";
+import { useCursor } from "@react-three/drei";
 import { useState } from "react";
-import { audioController } from "../../../features/audio/audioController";
 import { useAudioStore } from "../../../stores/audioStore";
 
-export function DjSet() {
+export function DjSet({ onSelect }: { onSelect: (mode: "dj") => void }) {
   const [hovered, setHovered] = useState(false);
   const isMixing = useAudioStore((state) => state.source?.kind === "dj" && state.status === "playing");
-  const needsRetry = useAudioStore((state) => state.source?.kind === "dj" && (state.status === "blocked" || state.status === "error"));
-
-  const playMix = () => {
-    void audioController.playDj();
-  };
-  const stopMix = () => audioController.stopDj();
+  useCursor(hovered);
 
   return (
     <group
       position={[0, 0.93, 0.18]}
-      onPointerEnter={() => {
+      onPointerEnter={(event) => {
+        event.stopPropagation();
         setHovered(true);
-        document.body.style.cursor = "pointer";
       }}
-      onPointerLeave={() => {
-        setHovered(false);
-        document.body.style.cursor = "default";
+      onPointerLeave={() => setHovered(false)}
+      onClick={(event) => {
+        event.stopPropagation();
+        if (event.delta <= 5) onSelect("dj");
       }}
     >
       {/* Main controller body */}
@@ -96,36 +91,6 @@ export function DjSet() {
           />
         </mesh>
       ))}
-
-      {(hovered || needsRetry) && (
-        <Html position={[0, 0.35, 0]} center>
-          <div
-            className="rounded-xl border border-white/20 bg-black/80 p-3 text-white backdrop-blur"
-            onPointerDown={(e) => e.stopPropagation()}
-          >
-            <div className="mb-2 text-center text-sm font-bold">DJ CONTROL</div>
-
-            <div className="flex gap-2">
-              <button
-                onClick={playMix}
-                className="rounded bg-green-500 px-3 py-1 text-xs font-bold text-black"
-              >
-                MIX
-              </button>
-
-              <button
-                onClick={stopMix}
-                className="rounded bg-red-500 px-3 py-1 text-xs font-bold text-black"
-              >
-                STOP
-              </button>
-            </div>
-            <div role="status" aria-live="polite" className="mt-2 text-xs">
-              {needsRetry ? "Mix could not play. Press MIX to try again." : ""}
-            </div>
-          </div>
-        </Html>
-      )}
     </group>
   );
 }

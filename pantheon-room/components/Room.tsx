@@ -2,6 +2,7 @@
 
 import { OccludingWall } from "./OccludingWall";
 import { AudioMonitor } from "./AudioMonitor";
+import { PlaybackDock, type Mode } from "./PlaybackDock";
 import { Canvas } from "@react-three/fiber";
 import { Sparkles } from "@react-three/drei";
 import { StudioView } from "./StudioView";
@@ -62,6 +63,7 @@ function Room({ reduced }: { reduced: boolean }) {
 export function PantheonRoom() {
   const output = useSyncExternalStore(subscribeOutput, getOutput, getServerOutput);
   const [view, setView] = useState({ deck: false });
+  const [panel, setPanel] = useState<Mode | null>(null);
   const [manual, setManual] = useState(false);
   const selectView = (deck: boolean) => { setManual(false); setView({ deck }); };
   const [choice, setChoice] = useState<boolean | null>(null);
@@ -84,6 +86,7 @@ export function PantheonRoom() {
         <button type="button" aria-pressed={!manual && !view.deck} onClick={() => selectView(false)}>Room</button>
         <button type="button" aria-pressed={!manual && view.deck} onClick={() => selectView(true)}>DJ deck</button>
       </div>
+      <PlaybackDock mode={panel} select={setPanel} />
       {process.env.NODE_ENV === "development" && <AudioMonitor output={output} enabled={enabled} />}
       <Canvas
         style={{ width: "100%", height: "100%", display: "block", isolation: "isolate" }}
@@ -109,7 +112,7 @@ export function PantheonRoom() {
         <Bed />
         <MushroomLampDesk />
         <WomanStatue />
-        <DeskSetup />
+        <DeskSetup onSelect={setPanel} />
         <ProgrammingChair />
         <Couch />
         <CoffeeTable />
