@@ -6,13 +6,13 @@ export function DeskSetup() {
     <group position={[1.8, 0, -2.8]}>
       <mesh position={[0, 0.75, 0]} castShadow receiveShadow>
         <boxGeometry args={[2.4, 0.12, 0.8]} />
-        <meshStandardMaterial color="#ffa812" />
+        <meshStandardMaterial color="#96614e" roughness={0.46} />
       </mesh>
 
       {[-1, 1].map((x) => (
         <mesh key={x} position={[x, 0.35, 0]} castShadow receiveShadow>
           <boxGeometry args={[0.08, 0.7, 0.08]} />
-          <meshStandardMaterial color="#9d6d6d" />
+          <meshStandardMaterial color="#344158" metalness={0.58} roughness={0.34} />
         </mesh>
       ))}
 
@@ -22,8 +22,8 @@ export function DeskSetup() {
           <mesh castShadow receiveShadow>
             <boxGeometry args={[0.9, 0.55, 0.05]} />
             <meshStandardMaterial
-              color="#b77070"
-              emissive="#00ff88"
+              color="#192439" roughness={0.32}
+              emissive="#116974"
               emissiveIntensity={0.25}
             />
           </mesh>
@@ -60,7 +60,7 @@ export function DeskSetup() {
 
           <mesh position={[0, -0.38, 0.05]} castShadow receiveShadow>
             <boxGeometry args={[0.08, 0.35, 0.06]} />
-            <meshStandardMaterial color="#111" />
+            <meshStandardMaterial color="#252c43" metalness={0.44} roughness={0.35} />
           </mesh>
         </group>
       ))}
@@ -71,7 +71,7 @@ export function DeskSetup() {
 
       <mesh position={[0, 0.88, 0.15]} castShadow receiveShadow>
         <boxGeometry args={[1.1, 0.08, 0.35]} />
-        <meshStandardMaterial color="#111" />
+        <meshStandardMaterial color="#252c43" metalness={0.44} roughness={0.35} />
       </mesh>
       <DjSet />
     </group>

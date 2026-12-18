@@ -82,3 +82,20 @@ test('monitor follows the current analyser and releases stale readings', () => {
   next.dispose();
   assert.equal(readLevels(output), null);
 });
+
+test('bass accent decays on sustained notes and resets when disabled', () => {
+  const meter = { frequencyBinCount: 2048, getByteFrequencyData(data) { data[9] = 255; } };
+  const output = { context: { state: 'running', sampleRate: 48000, createAnalyser: () => meter },
+    connect() {}, disconnect() {} };
+  const lights = [1, 2, 3].map(intensity => ({ intensity }));
+  const fx = attachLights(output, lights);
+  const accent = () => lights[0].intensity - 1 - fx.levels[0] * 0.85;
+  fx.update(1 / 60);
+  assert.ok(accent() > 0.1);
+  for (let frame = 0; frame < 120; frame++) fx.update(1 / 60);
+  assert.ok(accent() < 0.001);
+  assert.deepEqual(lights.slice(1).map(l => l.intensity), [2, 3]);
+  fx.update(0, false);
+  assert.equal(lights[0].intensity, 1);
+  fx.dispose();
+});

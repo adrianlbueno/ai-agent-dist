@@ -4,8 +4,8 @@ export function CoffeeTable() {
       <mesh position={[0, 0.32, 0]} castShadow receiveShadow>
         <boxGeometry args={[1.2, 0.08, 0.7]} />
         <meshStandardMaterial
-          color="#181825"
-          emissive="#00ffaa"
+          color="#34334d" roughness={0.21} metalness={0.34}
+          emissive="#2e799e"
           emissiveIntensity={0.08}
         />
       </mesh>
@@ -22,7 +22,7 @@ export function CoffeeTable() {
           receiveShadow
         >
           <boxGeometry args={[0.06, 0.3, 0.06]} />
-          <meshStandardMaterial color="#111" />
+          <meshStandardMaterial color="#343652" roughness={0.32} metalness={0.58} />
         </mesh>
       ))}
 

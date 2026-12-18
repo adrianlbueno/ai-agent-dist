@@ -1,0 +1,45 @@
+.studio {
+  position: relative;
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  background: #07091c;
+}
+.light, .views button {
+  font: 12px/1.4 monospace;
+  color: #a5f3fc;
+  padding: 8px 12px;
+  cursor: pointer;
+  background: rgba(2,6,23,.95);
+  border: 1px solid rgba(103,232,249,.4);
+  border-radius: 8px;
+}
+.light, .views { position: absolute; z-index: 3; }
+.light { top: 16px; left: 16px; }
+.light::before {
+  content: "";
+  display: inline-block;
+  margin-right: 8px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #66748b;
+}
+.light[aria-pressed=true]::before { background: #58ffcc; box-shadow: 0 0 9px #33efb8; }
+.views {
+  display: flex;
+  gap: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: max(20px,env(safe-area-inset-bottom));
+}
+.views button { white-space: nowrap; padding-inline: 18px; }
+.views button[aria-pressed=true], .views button:hover, .light:hover {
+  background: #143144;
+  border-color: #67e8f9;
+  color: white;
+}
+.views button:focus-visible, .light:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+@media (max-width: 370px) {
+  .light { left: 8px; padding-inline: 6px; font-size: 11px; }
+}
