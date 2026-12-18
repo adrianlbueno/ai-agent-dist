@@ -1,5 +1,6 @@
 "use client";
 
+import { OccludingWall } from "./OccludingWall";
 import { AudioMonitor } from "./AudioMonitor";
 import { Canvas } from "@react-three/fiber";
 import { Sparkles } from "@react-three/drei";
@@ -8,7 +9,7 @@ import styles from "./Studio.module.css";
 import { DeskSetup } from "./DeskSetup";
 import { AndeanPoster } from "./AndeanPoster";
 import { Bed } from "./scene/objects/Bed";
-import { NeonLights } from "./scene/environment/NeonLights";
+import { NeonLights, NeonFixtures } from "./scene/environment/NeonLights";
 import { MushroomLampDesk } from "./scene/interactive/MushroomLamp";
 import { WomanStatue } from "./scene/interactive/WomanStatue";
 import { ProgrammingChair } from "./scene/objects/ProgrammingChair";
@@ -26,7 +27,7 @@ const subscribeOutput = (listener: () => void) => outputController.subscribeOutp
 const getOutput = () => outputController.getOutput?.() ?? null;
 const getServerOutput = () => null;
 
-function Room() {
+function Room({ reduced }: { reduced: boolean }) {
   return (
     <group>
       {/* Main room floor */}
@@ -41,47 +42,19 @@ function Room() {
         <meshStandardMaterial color="#34334c" />
       </mesh>
 
-      {/* Back wall */}
-      <mesh position={[0, 2.5, -3.5]} receiveShadow>
-        <boxGeometry args={[8, 5, 0.1]} />
-        <meshStandardMaterial color="#777895" />
-      </mesh>
-
-      {/* Right wall */}
-      <mesh position={[4, 2.5, 0]} receiveShadow>
-        <boxGeometry args={[0.1, 5, 7]} />
-        <meshStandardMaterial color="#777895" />
-      </mesh>
-
-      {/* Bottom wall */}
-      <mesh position={[0, 2.5, 3.5]} receiveShadow>
-        <boxGeometry args={[8, 5, 0.1]} />
-        <meshStandardMaterial color="#777895" />
-      </mesh>
-
-      {/* Left upper wall */}
-      <mesh position={[-4, 2.5, -1]} receiveShadow>
-        <boxGeometry args={[0.1, 5, 5]} />
-        <meshStandardMaterial color="#777895" />
-      </mesh>
-
-      {/* Left entrance wall */}
-      <mesh position={[-6, 2.5, 2.2]} receiveShadow>
-        <boxGeometry args={[0.1, 5, 3.4]} />
-        <meshStandardMaterial color="#777895" />
-      </mesh>
-
-      {/* Inner vertical wall */}
-      <mesh position={[-3, 2.5, 2.2]} receiveShadow>
-        <boxGeometry args={[0.1, 5, 3.4]} />
-        <meshStandardMaterial color="#777895" />
-      </mesh>
-
-      {/* Inner horizontal wall */}
-      <mesh position={[-4.5, 2.5, 0.5]} receiveShadow>
-        <boxGeometry args={[3, 5, 0.1]} />
-        <meshStandardMaterial color="#777895" />
-      </mesh>
+      <OccludingWall axis="z" plane={-3.5} center={0} span={8} inward={1} reduced={reduced}>
+        <CyberpunkWindow /><AndeanPoster /><NeonFixtures />
+      </OccludingWall>
+      <OccludingWall axis="x" plane={4} center={0} span={7} inward={-1} reduced={reduced}>
+        <PandaPoster />
+      </OccludingWall>
+      <OccludingWall axis="z" plane={3.5} center={0} span={8} inward={-1} reduced={reduced}>
+        <EcuadorFlag />
+      </OccludingWall>
+      <OccludingWall axis="x" plane={-4} center={-1} span={5} inward={1} reduced={reduced} />
+      <OccludingWall axis="x" plane={-6} center={2.2} span={3.4} inward={1} reduced={reduced} />
+      <OccludingWall axis="x" plane={-3} center={2.2} span={3.4} reduced={reduced} />
+      <OccludingWall axis="z" plane={0.5} center={-4.5} span={3} reduced={reduced} />
     </group>
   );
 }
@@ -89,6 +62,8 @@ function Room() {
 export function PantheonRoom() {
   const output = useSyncExternalStore(subscribeOutput, getOutput, getServerOutput);
   const [view, setView] = useState({ deck: false });
+  const [manual, setManual] = useState(false);
+  const selectView = (deck: boolean) => { setManual(false); setView({ deck }); };
   const [choice, setChoice] = useState<boolean | null>(null);
   const [reducedMotion, setReducedMotion] = useState(true);
   useEffect(() => {
@@ -106,8 +81,8 @@ export function PantheonRoom() {
         Reactive lights: {enabled ? "on" : "off"}
       </button>
       <div role="group" aria-label="Camera presets" className={styles.views}>
-        <button type="button" aria-pressed={!view.deck} onClick={() => setView({ deck: false })}>Room</button>
-        <button type="button" aria-pressed={view.deck} onClick={() => setView({ deck: true })}>DJ deck</button>
+        <button type="button" aria-pressed={!manual && !view.deck} onClick={() => selectView(false)}>Room</button>
+        <button type="button" aria-pressed={!manual && view.deck} onClick={() => selectView(true)}>DJ deck</button>
       </div>
       {process.env.NODE_ENV === "development" && <AudioMonitor output={output} enabled={enabled} />}
       <Canvas
@@ -130,25 +105,21 @@ export function PantheonRoom() {
           shadow-bias={-0.0005}
         />
 
-        <Room />
+        <Room reduced={reducedMotion} />
         <Bed />
         <MushroomLampDesk />
         <WomanStatue />
         <DeskSetup />
         <ProgrammingChair />
-        <CyberpunkWindow />
-        <EcuadorFlag />
         <Couch />
         <CoffeeTable />
-        <AndeanPoster />
-        <PandaPoster />
         <NeonLights output={output} enabled={enabled} />
 
         {enabled && !reducedMotion && (
           <Sparkles count={64} size={1.8} opacity={0.45} speed={0.18}
             position={[0, 2, 0]} scale={[7.4, 3.6, 6]} color="#a4ebff" />
         )}
-        <StudioView view={view} reduced={reducedMotion} />
+        <StudioView onManual={() => setManual(true)} view={view} reduced={reducedMotion} />
       </Canvas>
     </div>
   );
