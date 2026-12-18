@@ -10,7 +10,6 @@ export function DjSet() {
 
   const playMix = () => {
     void audioController.playDj();
-    void audioController.playAmbient();
   };
   const stopMix = () => audioController.stopDj();
 

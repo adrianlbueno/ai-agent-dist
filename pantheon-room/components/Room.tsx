@@ -10,7 +10,6 @@ import { NeonLights } from "./scene/environment/NeonLights";
 import { MushroomLampDesk } from "./scene/interactive/MushroomLamp";
 import { WomanStatue } from "./scene/interactive/WomanStatue";
 import { ProgrammingChair } from "./scene/objects/ProgrammingChair";
-import { AmbientAudio } from "./scene/effects/AmbientAudio";
 import { Couch } from "./scene/objects/Couch";
 import { CoffeeTable } from "./scene/objects/CoffeeTable";
 import { PandaPoster } from "./PandaPoster";
@@ -123,7 +122,6 @@ export function PantheonRoom() {
 
         <Room />
         <Bed />
-        <AmbientAudio />
         <MushroomLampDesk />
         <WomanStatue />
         <DeskSetup />

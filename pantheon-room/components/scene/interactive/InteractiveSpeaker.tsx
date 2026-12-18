@@ -25,10 +25,9 @@ export function InteractiveSpeaker({ position }: InteractiveSpeakerProps) {
     if (closeTimeoutRef.current) clearTimeout(closeTimeoutRef.current);
     closeTimeoutRef.current = setTimeout(() => setIsOpen(false), 300);
   };
-  const previousStation = () => { void audioController.playAmbient(); void audioController.selectRadio(-1); };
-  const nextStation = () => { void audioController.playAmbient(); void audioController.selectRadio(1); };
+  const previousStation = () => { void audioController.selectRadio(-1); };
+  const nextStation = () => { void audioController.selectRadio(1); };
   const playPause = () => {
-    void audioController.playAmbient();
     if (radioLoading) audioController.cancelRadioSelection();
     else if (isPlaying || status === "loading") audioController.pause();
     else if (source) {
