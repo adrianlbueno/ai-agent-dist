@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { attachLights } from '../components/scene/effects/reactive.mjs';
+import { attachLights, readLevels } from '../components/scene/effects/reactive.mjs';
 
 test('failed analyser creation preserves baseline and audible connections', () => {
   const lights = [1, 2, 3].map(intensity => ({ intensity }));
@@ -58,3 +58,27 @@ for (const sampleRate of [44100, 48000]) {
     });
   }
 }
+
+test('monitor follows the current analyser and releases stale readings', () => {
+  const context = {
+    state: 'running', sampleRate: 48000,
+    createAnalyser: () => ({ frequencyBinCount: 2048, getByteFrequencyData(data) { data[9] = 255; } }),
+  };
+  const output = { context, connect() {}, disconnect() {} };
+  const attach = () => attachLights(output, [1, 2, 3].map(intensity => ({ intensity })));
+  assert.equal(readLevels(output), null);
+  const old = attach();
+  old.update(0.1);
+  const sample = readLevels(output);
+  assert.ok(sample[0] > 0);
+  assert.deepEqual(sample, old.levels);
+  assert.notEqual(sample, old.levels);
+  context.state = 'suspended';
+  assert.equal(readLevels(output), null);
+  context.state = 'running';
+  const next = attach();
+  old.dispose();
+  assert.deepEqual(readLevels(output), [0, 0, 0]);
+  next.dispose();
+  assert.equal(readLevels(output), null);
+});

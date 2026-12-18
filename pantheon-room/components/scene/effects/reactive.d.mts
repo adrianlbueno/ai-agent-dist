@@ -4,3 +4,4 @@ export function attachLights(output: AudioNode, lights: readonly [Light, Light, 
   update(deltaSeconds: number, enabled?: boolean): void;
   dispose(): void;
 };
+export function readLevels(output: AudioNode): readonly number[] | null;

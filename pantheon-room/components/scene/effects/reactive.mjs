@@ -1,3 +1,11 @@
+// Share the lighting driver's smoothed values without adding another audio tap.
+const activeLevels = new WeakMap();
+
+export function readLevels(output) {
+  const levels = activeLevels.get(output);
+  return levels && output.context.state === 'running' ? levels.slice() : null;
+}
+
 // Attach a meter in parallel without changing the audible output.
 export function attachLights(output, lights) {
   let meter, bins, edges;
@@ -22,6 +30,7 @@ export function attachLights(output, lights) {
   const levels = [0, 0, 0];
   const base = lights.map((light) => light.intensity);
   const scale = [0.35, 0.22, 0.14];
+  activeLevels.set(output, levels);
   let closed = false;
   function reset() {
     levels.fill(0);
@@ -45,6 +54,7 @@ export function attachLights(output, lights) {
     dispose() {
       if (closed) return;
       closed = true;
+      if (activeLevels.get(output) === levels) activeLevels.delete(output);
       reset();
       try { output.disconnect(meter); } catch { /* Already disconnected. */ }
     },

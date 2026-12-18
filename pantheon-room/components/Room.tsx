@@ -1,5 +1,6 @@
 "use client";
 
+import { AudioMonitor } from "./AudioMonitor";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { DeskSetup } from "./DeskSetup";
@@ -102,6 +103,7 @@ export function PantheonRoom() {
       <button type="button" aria-pressed={enabled} onClick={() => setChoice(!enabled)} style={{ position: "absolute", top: 16, left: 16, zIndex: 1 }}>
         Reactive lights: {enabled ? "on" : "off"}
       </button>
+      {process.env.NODE_ENV === "development" && <AudioMonitor output={output} enabled={enabled} />}
       <Canvas
         style={{ width: "100%", height: "100%", display: "block" }}
         shadows
