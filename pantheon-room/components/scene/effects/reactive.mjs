@@ -1,13 +1,24 @@
 // Attach a meter in parallel without changing the audible output.
 export function attachLights(output, lights) {
-  const meter = output.context.createAnalyser();
-  meter.fftSize = 4096;
-  meter.smoothingTimeConstant = 0;
-  meter.minDecibels = -75;
-  meter.maxDecibels = -15;
-  const bins = new Uint8Array(meter.frequencyBinCount);
-  const edges = [40, 250, 2000, 12000].map((hz) =>
-    Math.min(bins.length, Math.ceil(hz * meter.fftSize / output.context.sampleRate)));
+  let meter, bins, edges;
+  try {
+    meter = output.context.createAnalyser();
+    meter.fftSize = 4096;
+    meter.smoothingTimeConstant = 0;
+    meter.minDecibels = -75;
+    meter.maxDecibels = -15;
+    bins = new Uint8Array(meter.frequencyBinCount);
+    edges = [40, 250, 2000, 12000].map((hz) =>
+      Math.min(bins.length, Math.ceil(hz * meter.fftSize / output.context.sampleRate)));
+    output.connect(meter);
+  } catch (error) {
+    // connect() may throw after creating the connection. Never disconnect
+    // the output wholesale, as it may also feed the audible destination.
+    if (meter) {
+      try { output.disconnect(meter); } catch { /* No connection was made. */ }
+    }
+    throw error;
+  }
   const levels = [0, 0, 0];
   const base = lights.map((light) => light.intensity);
   const scale = [0.35, 0.22, 0.14];
@@ -16,7 +27,6 @@ export function attachLights(output, lights) {
     levels.fill(0);
     for (let i = 0; i < 3; i++) lights[i].intensity = base[i];
   }
-  output.connect(meter);
   return {
     levels,
     update(dt, enabled = true) {
@@ -36,7 +46,7 @@ export function attachLights(output, lights) {
       if (closed) return;
       closed = true;
       reset();
-      output.disconnect(meter);
+      try { output.disconnect(meter); } catch { /* Already disconnected. */ }
     },
   };
 }

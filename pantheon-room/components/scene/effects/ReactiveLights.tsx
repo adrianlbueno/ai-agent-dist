@@ -9,7 +9,12 @@ export function ReactiveLights({ output, bass, mid, high, enabled }: Props) {
   const driver = useRef<ReturnType<typeof attachLights> | null>(null);
   useEffect(() => {
     if (!output || !enabled) return;
-    const instance = attachLights(output, [bass, mid, high]);
+    let instance: ReturnType<typeof attachLights>;
+    try {
+      instance = attachLights(output, [bass, mid, high]);
+    } catch {
+      return;
+    }
     driver.current = instance;
     return () => {
       driver.current = null;

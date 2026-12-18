@@ -2,6 +2,33 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { attachLights } from '../components/scene/effects/reactive.mjs';
 
+test('failed analyser creation preserves baseline and audible connections', () => {
+  const lights = [1, 2, 3].map(intensity => ({ intensity }));
+  const failure = new Error('analyser unavailable');
+  const output = {
+    context: { createAnalyser() { throw failure; } },
+    disconnect() { assert.fail('nothing was connected'); },
+  };
+  assert.throws(() => attachLights(output, lights), error => error === failure);
+  assert.deepEqual(lights.map(light => light.intensity), [1, 2, 3]);
+});
+
+test('failed connection removes only the analyser and preserves baseline', () => {
+  const lights = [1, 2, 3].map(intensity => ({ intensity }));
+  const meter = { frequencyBinCount: 2048 };
+  const audible = {};
+  const connections = new Set([audible]);
+  const failure = new Error('connection failed');
+  const output = {
+    context: { sampleRate: 48000, createAnalyser: () => meter },
+    connect(node) { connections.add(node); throw failure; },
+    disconnect(node) { assert.equal(node, meter); connections.delete(node); },
+  };
+  assert.throws(() => attachLights(output, lights), error => error === failure);
+  assert.deepEqual([...connections], [audible]);
+  assert.deepEqual(lights.map(light => light.intensity), [1, 2, 3]);
+});
+
 for (const sampleRate of [44100, 48000]) {
   for (const [index, hz] of [100, 900, 6000].entries()) {
     test(`reactive lights ${sampleRate} / ${hz} Hz`, () => {

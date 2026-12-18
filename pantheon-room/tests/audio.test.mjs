@@ -220,7 +220,7 @@ test("a player that cannot pause is discarded before switching sources", async (
   } finally { controller.dispose(); }
 });
 
-test("a rejected context resume falls back to native playback", async () => {
+test("a rejected context resume requests a gesture and retries natively", async () => {
   const THREE = load("three");
   const context = {
     state: "suspended", destination: {}, resume: () => Promise.reject(new Error("unavailable")),
@@ -232,7 +232,122 @@ test("a rejected context resume falls back to native playback", async () => {
   try {
     await controller.playDj();
     assert.equal(controller.getOutput(), null);
+    assert.equal(useAudioStore.getState().status, "blocked");
+    assert.match(useAudioStore.getState().error, /Press play/);
+    await controller.playDj();
     assert.equal(controller.audio.volume, useAudioStore.getState().volume);
     assert.equal(useAudioStore.getState().status, "playing");
   } finally { controller.dispose(); }
+});
+
+test("a stalled context resume times out and retries from a new gesture", async () => {
+  const THREE = load("three");
+  const context = {
+    state: "suspended", destination: {}, resume: () => new Promise(() => {}),
+    createMediaElementSource() { return { connect() {}, disconnect() {} }; },
+    createGain() { return { context, gain: { value: 1 }, connect() {}, disconnect() {} }; },
+  };
+  THREE.AudioContext.setContext(context);
+  const controller = new AudioController();
+  try {
+    await controller.playDj();
+    assert.equal(useAudioStore.getState().status, "blocked");
+    assert.equal(controller.getOutput(), null);
+    await controller.playDj();
+    assert.equal(useAudioStore.getState().status, "playing");
+  } finally { controller.dispose(); }
+});
+
+test("switching sources cancels a pending resume without late playback", async () => {
+  const THREE = load("three");
+  let resolveResume;
+  const context = {
+    state: "suspended", destination: {}, resume: () => new Promise((resolve) => { resolveResume = resolve; }),
+    createMediaElementSource() { return { connect() {}, disconnect() {} }; },
+    createGain() { return { context, gain: { value: 1 }, connect() {}, disconnect() {} }; },
+  };
+  THREE.AudioContext.setContext(context);
+  const controller = new AudioController();
+  try {
+    const pending = controller.playDj();
+    const dj = controller.audio;
+    await controller.playRadio("https://example.com/radio", "Radio");
+    await pending;
+    assert.equal(dj.paused, true);
+    resolveResume();
+    await Promise.resolve();
+    assert.equal(useAudioStore.getState().source.kind, "radio");
+    assert.equal(useAudioStore.getState().status, "playing");
+    assert.equal(controller.getOutput(), null);
+  } finally { controller.dispose(); }
+});
+
+test("autoplay rejection after fetching radio retains the station for a gesture retry", async () => {
+  const controller = new AudioController();
+  const originalFetch = global.fetch;
+  const originalPlay = FakeAudio.prototype.play;
+  let calls = 0;
+  global.fetch = async () => ({ ok: true, json: async () => [{ name: "Station", url_resolved: "https://example.com/radio" }] });
+  FakeAudio.prototype.play = function () {
+    if (++calls === 1) return Promise.reject(Object.assign(new Error("blocked"), { name: "NotAllowedError" }));
+    return originalPlay.call(this);
+  };
+  try {
+    await controller.selectRadio(0);
+    assert.equal(useAudioStore.getState().status, "blocked");
+    assert.equal(useAudioStore.getState().source.label, "Station");
+    await controller.play(useAudioStore.getState().source);
+    assert.equal(useAudioStore.getState().status, "playing");
+    assert.equal(calls, 2);
+  } finally { global.fetch = originalFetch; FakeAudio.prototype.play = originalPlay; controller.dispose(); }
+});
+
+test("slow DJ media does not trigger native fallback after context resumes", async () => {
+  const THREE = load("three");
+  const context = {
+    state: "suspended", destination: {}, resume: () => Promise.resolve(),
+    createMediaElementSource() { return { connect() {}, disconnect() {} }; },
+    createGain() { return { context, gain: { value: 1 }, connect() {}, disconnect() {} }; },
+  };
+  THREE.AudioContext.setContext(context);
+  const originalPlay = FakeAudio.prototype.play;
+  let finishPlay;
+  FakeAudio.prototype.play = function () { this.paused = false; return new Promise((resolve) => { finishPlay = resolve; }); };
+  const controller = new AudioController();
+  try {
+    const pending = controller.playDj();
+    const player = controller.audio;
+    await new Promise((resolve) => setTimeout(resolve, 2100));
+    assert.equal(useAudioStore.getState().status, "loading");
+    assert.equal(controller.audio, player);
+    finishPlay();
+    await pending;
+    assert.equal(useAudioStore.getState().status, "playing");
+    assert.ok(controller.getOutput());
+  } finally { FakeAudio.prototype.play = originalPlay; controller.dispose(); }
+});
+
+test("pausing during slow media cancels the wait and ignores late rejection", async () => {
+  const THREE = load("three");
+  const context = {
+    state: "suspended", destination: {}, resume: () => Promise.resolve(),
+    createMediaElementSource() { return { connect() {}, disconnect() {} }; },
+    createGain() { return { context, gain: { value: 1 }, connect() {}, disconnect() {} }; },
+  };
+  THREE.AudioContext.setContext(context);
+  const originalPlay = FakeAudio.prototype.play;
+  let rejectPlay;
+  FakeAudio.prototype.play = function () { this.paused = false; return new Promise((_, reject) => { rejectPlay = reject; }); };
+  const controller = new AudioController();
+  try {
+    const pending = controller.playDj();
+    await Promise.resolve();
+    controller.pause();
+    await pending;
+    rejectPlay(new Error("late rejection"));
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(useAudioStore.getState().status, "paused");
+    assert.equal(controller.getOutput(), null);
+    assert.equal(controller.nativeDj, false);
+  } finally { FakeAudio.prototype.play = originalPlay; controller.dispose(); }
 });

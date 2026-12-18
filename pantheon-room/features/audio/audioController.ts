@@ -12,6 +12,8 @@ export class AudioController {
   private djGain: GainNode | null = null;
   private output: AudioNode | null = null;
   private listeners = new Set<(node: AudioNode | null) => void>();
+  private cancelPlaybackWait: (() => void) | null = null;
+  private nativeDj = false;
 
   getOutput() { return this.output; }
   subscribeOutput(listener: (node: AudioNode | null) => void) {
@@ -102,6 +104,7 @@ export class AudioController {
   }
 
   private pauseActive() {
+    this.cancelPlaybackWait?.();
     this.setOutput(null);
     if (!this.audio) return;
     try { this.audio.pause(); } catch {
@@ -113,6 +116,7 @@ export class AudioController {
 
   private onError = (event: Event) => {
     if (event.currentTarget !== this.audio) return;
+    this.cancelPlaybackWait?.();
     ++this.generation;
     this.setOutput(null);
     if (useAudioStore.getState().status !== "idle")
@@ -121,6 +125,7 @@ export class AudioController {
 
   private onEnded = (event: Event) => {
     if (event.currentTarget !== this.audio) return;
+    this.cancelPlaybackWait?.();
     ++this.generation;
     this.setOutput(null);
     useAudioStore.setState({ status: "paused" });
@@ -136,7 +141,7 @@ export class AudioController {
     if (source.kind === "dj") {
       if (!this.djAudio) this.djAudio = this.createAudio();
       audio = this.djAudio;
-      if (!this.djGain) {
+      if (!this.djGain && !this.nativeDj) {
         try {
           const context = ThreeAudioContext.getContext() as unknown as AudioContext;
           if (context.state !== "running") resume = context.resume().then(() => true, () => false);
@@ -150,7 +155,7 @@ export class AudioController {
           resume = undefined;
           audio = this.djAudio = this.createAudio();
         }
-      } else {
+      } else if (this.djGain) {
         try {
           const context = this.djGain.context;
           if (context.state !== "running") resume = (context as AudioContext).resume().then(() => true, () => false);
@@ -178,19 +183,32 @@ export class AudioController {
     try {
       // Start both operations in the gesture; awaiting resume first can lose activation.
       const playing = audio.play();
-      const [, resumed] = await Promise.all([playing, resume]);
-      if (generation !== this.generation) return;
-      if (resumed === false) {
-        this.releaseDj();
-        audio = this.djAudio = this.createAudio();
-        this.audio = audio;
-        audio.src = source.url;
-        audio.loop = true;
-        audio.volume = useAudioStore.getState().volume;
-        audio.muted = useAudioStore.getState().muted;
-        audio.load();
-        await audio.play();
+      let timeout: ReturnType<typeof setTimeout>;
+      let resumeTimeout: ReturnType<typeof setTimeout> | undefined;
+      let cancel!: () => void;
+      const interrupted = new Promise<"cancelled" | "timeout">((resolve) => {
+        cancel = () => resolve("cancelled");
+        timeout = setTimeout(() => resolve("timeout"), 10000);
+      });
+      this.cancelPlaybackWait = cancel;
+      const resumed = resume && Promise.race([
+        resume.then((ok) => {
+          if (!ok) throw new Error("Audio context could not resume");
+        }),
+        new Promise<never>((_, reject) => {
+          resumeTimeout = setTimeout(() => reject(new Error("Audio context could not resume")), 2000);
+        }),
+      ]).finally(() => clearTimeout(resumeTimeout));
+      let result: "playing" | "cancelled" | "timeout";
+      try {
+        result = await Promise.race([Promise.all([playing, resumed]).then(() => "playing" as const), interrupted]);
+      } finally {
+        clearTimeout(timeout!);
+        clearTimeout(resumeTimeout);
+        if (this.cancelPlaybackWait === cancel) this.cancelPlaybackWait = null;
       }
+      if (generation !== this.generation || result === "cancelled") return;
+      if (result === "timeout") throw new Error("Playback timed out");
       if (generation === this.generation) {
         useAudioStore.setState({ status: "playing" });
         if (audio === this.djAudio && this.djGain) this.setOutput(this.djGain);
@@ -198,8 +216,15 @@ export class AudioController {
     } catch (error) {
       if (generation !== this.generation) return;
       this.pauseActive();
+      if (source.kind === "dj" && this.djGain && error instanceof Error && error.message === "Audio context could not resume") {
+        this.releaseDj();
+        this.nativeDj = true;
+        useAudioStore.setState({ status: "blocked", error: "Audio could not start. Press play to retry." });
+        return;
+      }
       const blocked = error instanceof Error && error.name === "NotAllowedError";
-      useAudioStore.setState({ status: blocked ? "blocked" : "error", error: blocked ? "Playback was blocked. Press play to try again." : "Audio could not be played." });
+      const timedOut = error instanceof Error && error.message === "Playback timed out";
+      useAudioStore.setState({ status: blocked || timedOut ? "blocked" : "error", error: blocked || timedOut ? "Playback was blocked. Press play to try again." : "Audio could not be played." });
     }
   }
 
@@ -246,10 +271,12 @@ export class AudioController {
   dispose() {
     this.beginIntent();
     ++this.generation;
+    this.cancelPlaybackWait?.();
     this.ambient?.stop();
     this.ambient = null;
     if (this.audio && this.audio !== this.djAudio) this.releaseAudio(this.audio);
     this.releaseDj();
+    this.nativeDj = false;
     this.audio = null;
     useAudioStore.setState({ source: null, status: "idle", ambientStatus: "idle", error: null });
   }

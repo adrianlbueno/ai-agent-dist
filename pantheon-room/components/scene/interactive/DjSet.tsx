@@ -6,6 +6,7 @@ import { useAudioStore } from "../../../stores/audioStore";
 export function DjSet() {
   const [hovered, setHovered] = useState(false);
   const isMixing = useAudioStore((state) => state.source?.kind === "dj" && state.status === "playing");
+  const needsRetry = useAudioStore((state) => state.source?.kind === "dj" && (state.status === "blocked" || state.status === "error"));
 
   const playMix = () => {
     void audioController.playDj();
@@ -97,7 +98,7 @@ export function DjSet() {
         </mesh>
       ))}
 
-      {hovered && (
+      {(hovered || needsRetry) && (
         <Html position={[0, 0.35, 0]} center>
           <div
             className="rounded-xl border border-white/20 bg-black/80 p-3 text-white backdrop-blur"
@@ -119,6 +120,9 @@ export function DjSet() {
               >
                 STOP
               </button>
+            </div>
+            <div role="status" aria-live="polite" className="mt-2 text-xs">
+              {needsRetry ? "Mix could not play. Press MIX to try again." : ""}
             </div>
           </div>
         </Html>
