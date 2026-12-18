@@ -1,94 +1,17 @@
 import { Html } from "@react-three/drei";
-import { useEffect, useRef, useState } from "react";
-import * as THREE from "three";
-
-const DJ_MIX_URL = "/pocman-mixtape.mp3";
+import { useState } from "react";
+import { audioController } from "../../../features/audio/audioController";
+import { useAudioStore } from "../../../stores/audioStore";
 
 export function DjSet() {
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-
   const [hovered, setHovered] = useState(false);
-  const [isMixing, setIsMixing] = useState(false);
+  const isMixing = useAudioStore((state) => state.source?.kind === "dj" && state.status === "playing");
 
-  const playMix = async () => {
-    try {
-      if (!audioRef.current) {
-        audioRef.current = new Audio(DJ_MIX_URL);
-        audioRef.current.loop = true;
-        audioRef.current.volume = 0.7;
-      }
-
-      await audioRef.current.play();
-
-      setIsMixing(true);
-
-      window.dispatchEvent(
-        new CustomEvent("pantheon:dj-mix", {
-          detail: {
-            isMixing: true,
-            audio: audioRef.current,
-          },
-        }),
-      );
-
-      window.dispatchEvent(
-        new CustomEvent("pantheon:music-state", {
-          detail: {
-            isPlaying: true,
-          },
-        }),
-      );
-    } catch (err) {
-      console.log(err);
-    }
+  const playMix = () => {
+    void audioController.playDj();
+    void audioController.playAmbient();
   };
-
-  const stopMix = () => {
-    if (!audioRef.current) return;
-
-    audioRef.current.pause();
-    audioRef.current.currentTime = 0;
-
-    setIsMixing(false);
-
-    window.dispatchEvent(
-      new CustomEvent("pantheon:dj-mix", {
-        detail: {
-          isMixing: false,
-        },
-      }),
-    );
-
-    window.dispatchEvent(
-      new CustomEvent("pantheon:music-state", {
-        detail: {
-          isPlaying: false,
-        },
-      }),
-    );
-  };
-
-  const closeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const openPanel = () => {
-    if (closeTimeoutRef.current) {
-      clearTimeout(closeTimeoutRef.current);
-    }
-
-    setHovered(true);
-  };
-
-  const closePanelSoon = () => {
-    closeTimeoutRef.current = setTimeout(() => {
-      setHovered(false);
-    }, 150);
-  };
-
-  useEffect(() => {
-    return () => {
-      audioRef.current?.pause();
-    };
-  }, []);
+  const stopMix = () => audioController.stopDj();
 
   return (
     <group
@@ -158,14 +81,10 @@ export function DjSet() {
       </group>
 
       {/* Animated pads */}
-      {[-0.55, -0.48, -0.41, 0.41, 0.48, 0.55].map((x, i) => (
+      {[-0.55, -0.48, -0.41, 0.41, 0.48, 0.55].map((x) => (
         <mesh
           key={x}
-          position={[
-            x,
-            0.065 + (isMixing ? Math.sin(Date.now() * 0.01 + i) * 0.003 : 0),
-            0.16,
-          ]}
+          position={[x, 0.065, 0.16]}
           castShadow
           receiveShadow
         >

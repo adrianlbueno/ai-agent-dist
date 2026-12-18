@@ -3,7 +3,9 @@ import { useRef } from "react";
 import * as THREE from "three";
 
 export function KeyboardMidiController() {
-  return null;
+  const knobsRef = useRef<THREE.InstancedMesh>(null);
+  const knobIndicatorsRef = useRef<THREE.InstancedMesh>(null);
+  const faderRef = useRef<THREE.Group>(null);
 
   useFrame(({ clock }) => {
     // Animate knobs

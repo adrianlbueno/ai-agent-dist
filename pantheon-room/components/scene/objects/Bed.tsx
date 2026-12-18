@@ -1,6 +1,6 @@
 "use client";
 
-import { useConfiguredTexture } from "../hooks/useConfiguredTexture";
+import { useConfiguredTexture } from "../../hooks/useConfiguredTexture";
 
 export function Bed() {
   const blanketTexture = useConfiguredTexture("/blanket.jpg", {
@@ -8,8 +8,6 @@ export function Bed() {
   });
 
   const pillowTexture = useConfiguredTexture("/pillow.jpg");
-
-  console.log("pillowTexture :>> ", pillowTexture);
 
   return (
     <group position={[-2.7, 0, -2]} rotation={[0, Math.PI / 2, 0]}>

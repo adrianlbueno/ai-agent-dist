@@ -1,9 +1,9 @@
 import { useFrame } from "@react-three/fiber";
-import { useRef, useMemo } from "react";
+import { useRef, useEffect } from "react";
 import * as THREE from "three";
 
 export function FloatingParticlesSystem() {
-  return null;
+  const dustRef = useRef<THREE.InstancedMesh>(null);
   const smokeRef = useRef<THREE.InstancedMesh>(null);
   const neonRef = useRef<THREE.InstancedMesh>(null);
   const particlesDataRef = useRef<
@@ -19,7 +19,7 @@ export function FloatingParticlesSystem() {
   >([]);
 
   // Initialize particle data
-  useMemo(() => {
+  useEffect(() => {
     const particles = [];
     for (let i = 0; i < 150; i++) {
       particles.push({

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTexture } from "@react-three/drei";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 
 type Options = {
@@ -15,18 +15,23 @@ export function useConfiguredTexture(
 ) {
   const textureMap = useTexture(url);
 
-  return useMemo(() => {
+  const repeatX = options?.repeat?.[0];
+  const repeatY = options?.repeat?.[1];
+  const wrap = options?.wrap;
+  const texture = useMemo(() => {
     const texture = textureMap.clone();
 
-    texture.wrapS = options?.wrap ?? THREE.RepeatWrapping;
-    texture.wrapT = options?.wrap ?? THREE.RepeatWrapping;
+    texture.wrapS = wrap ?? THREE.RepeatWrapping;
+    texture.wrapT = wrap ?? THREE.RepeatWrapping;
 
-    if (options?.repeat) {
-      texture.repeat.set(options.repeat[0], options.repeat[1]);
+    if (repeatX !== undefined && repeatY !== undefined) {
+      texture.repeat.set(repeatX, repeatY);
     }
 
     texture.needsUpdate = true;
 
     return texture;
-  }, [textureMap, options]);
+  }, [textureMap, repeatX, repeatY, wrap]);
+  useEffect(() => () => texture.dispose(), [texture]);
+  return texture;
 }

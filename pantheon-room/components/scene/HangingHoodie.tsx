@@ -3,7 +3,8 @@ import { useRef } from "react";
 import * as THREE from "three";
 
 export function HangingHoodie() {
-  return null;
+  const hoodieRef = useRef<THREE.Group>(null);
+  const fabricRef = useRef<THREE.Mesh>(null);
 
   useFrame(({ clock }) => {
     if (hoodieRef.current) {

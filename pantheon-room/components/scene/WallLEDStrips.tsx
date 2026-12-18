@@ -3,17 +3,14 @@ import { useRef } from "react";
 import * as THREE from "three";
 
 export function WallLEDStrips() {
-  return null;
+  const stripsRef = useRef<Array<THREE.PointLight | null>>([]);
+  const emissiveRef = useRef<THREE.InstancedMesh>(null);
 
   useFrame(({ clock }) => {
     // Animated color cycling and pulsing
     stripsRef.current.forEach((light, idx) => {
-      const hueShift = (Date.now() * 0.001 + idx * 0.5) % 360;
-      const colors = ["#ff00ff", "#00ffff", "#ff6600", "#00ff88"];
-      const colorIndex = Math.floor(hueShift / 90) % colors.length;
-
       // Update light intensity with smooth pulse
-      light.intensity =
+      if (light) light.intensity =
         0.8 + Math.sin(clock.getElapsedTime() * 2 + idx * 0.5) * 0.5;
     });
 

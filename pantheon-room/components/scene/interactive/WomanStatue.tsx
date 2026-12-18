@@ -1,7 +1,8 @@
-import { Html, useTexture } from "@react-three/drei";
+import { Html } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { useAudioStore } from "../../../stores/audioStore";
 
 const womanKeys = {
   forward: false,
@@ -13,18 +14,9 @@ const womanKeys = {
 export function WomanStatue() {
   const womanRef = useRef<THREE.Group>(null);
   const [isThinking, setIsThinking] = useState(false);
-  const [isDancing, setIsDancing] = useState(false);
-
-  const sombreroTexture = useTexture("/pillow.jpg");
+  const isDancing = useAudioStore((state) => state.status === "playing");
 
   useEffect(() => {
-    const handleMusicState = (event: Event) => {
-      const customEvent = event as CustomEvent<{ isPlaying: boolean }>;
-      setIsDancing(customEvent.detail.isPlaying);
-    };
-
-    window.addEventListener("pantheon:music-state", handleMusicState);
-
     const handleKeyDown = (e: KeyboardEvent) => {
       const key = e.key.toLowerCase();
 
@@ -51,7 +43,7 @@ export function WomanStatue() {
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("keyup", handleKeyUp);
-      window.removeEventListener("pantheon:music-state", handleMusicState);
+      womanKeys.forward = womanKeys.backward = womanKeys.left = womanKeys.right = false;
     };
   }, []);
 

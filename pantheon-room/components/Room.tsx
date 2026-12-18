@@ -4,17 +4,25 @@ import { Canvas } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { DeskSetup } from "./DeskSetup";
 import { AndeanPoster } from "./AndeanPoster";
-import { Bed } from "./scene/Bed";
-import { NeonLights } from "./scene/NeonLights";
-import { MushroomLampDesk } from "./scene/MushroomLamp";
-import { WomanStatue } from "./scene/WomanStatue";
-import { ProgrammingChair } from "./scene/ProgrammingChair";
-import { AmbientAudio } from "./scene/AmbientAudio";
-import { Couch } from "./scene/Couch";
-import { CoffeeTable } from "./scene/CoffeeTable";
+import { Bed } from "./scene/objects/Bed";
+import { NeonLights } from "./scene/environment/NeonLights";
+import { MushroomLampDesk } from "./scene/interactive/MushroomLamp";
+import { WomanStatue } from "./scene/interactive/WomanStatue";
+import { ProgrammingChair } from "./scene/objects/ProgrammingChair";
+import { AmbientAudio } from "./scene/effects/AmbientAudio";
+import { Couch } from "./scene/objects/Couch";
+import { CoffeeTable } from "./scene/objects/CoffeeTable";
 import { PandaPoster } from "./PandaPoster";
-import { EcuadorFlag } from "./scene/EcuadorFlag";
-import { CyberpunkWindow } from "./scene/CyberpunkWindow";
+import { EcuadorFlag } from "./scene/objects/EcuadorFlag";
+import { CyberpunkWindow } from "./scene/environment/CyberpunkWindow";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { audioController } from "../features/audio/audioController";
+
+type OutputController = { subscribeOutput?: (listener: (node: AudioNode | null) => void) => () => void; getOutput?: () => AudioNode | null };
+const outputController: OutputController = audioController as OutputController;
+const subscribeOutput = (listener: () => void) => outputController.subscribeOutput?.(listener) ?? (() => {});
+const getOutput = () => outputController.getOutput?.() ?? null;
+const getServerOutput = () => null;
 
 function Room() {
   return (
@@ -77,8 +85,23 @@ function Room() {
 }
 
 export function PantheonRoom() {
+  const output = useSyncExternalStore(subscribeOutput, getOutput, getServerOutput);
+  const [choice, setChoice] = useState<boolean | null>(null);
+  const [reducedMotion, setReducedMotion] = useState(true);
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReducedMotion(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+  useEffect(() => () => audioController.dispose(), []);
+  const enabled = choice ?? !reducedMotion;
   return (
     <div style={{ width: "100vw", height: "100vh", overflow: "hidden" }}>
+      <button type="button" aria-pressed={enabled} onClick={() => setChoice(!enabled)} style={{ position: "absolute", top: 16, left: 16, zIndex: 1 }}>
+        Reactive lights: {enabled ? "on" : "off"}
+      </button>
       <Canvas
         style={{ width: "100%", height: "100%", display: "block" }}
         shadows
@@ -109,7 +132,7 @@ export function PantheonRoom() {
         <CoffeeTable />
         <AndeanPoster />
         <PandaPoster />
-        <NeonLights />
+        <NeonLights output={output} enabled={enabled} />
 
         <OrbitControls />
       </Canvas>

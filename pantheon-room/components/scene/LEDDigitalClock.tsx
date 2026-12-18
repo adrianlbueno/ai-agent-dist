@@ -3,7 +3,7 @@ import { useRef } from "react";
 import * as THREE from "three";
 
 export function LEDDigitalClock() {
-  return null;
+  const clockRef = useRef<THREE.Group>(null);
   const digitsRef = useRef<THREE.InstancedMesh>(null);
 
   useFrame(({ clock }) => {

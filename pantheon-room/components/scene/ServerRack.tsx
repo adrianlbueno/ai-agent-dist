@@ -3,7 +3,7 @@ import { useRef } from "react";
 import * as THREE from "three";
 
 export function ServerRack() {
-  return null;
+  const ledsRef = useRef<THREE.InstancedMesh>(null);
   const fanRef = useRef<THREE.Group>(null);
 
   useFrame(({ clock }) => {

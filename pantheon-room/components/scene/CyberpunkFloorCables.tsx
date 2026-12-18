@@ -3,7 +3,8 @@ import { useRef } from "react";
 import * as THREE from "three";
 
 export function CyberpunkFloorCables() {
-  return null;
+  const cableGroup1Ref = useRef<THREE.Group>(null);
+  const cableGroup2Ref = useRef<THREE.Group>(null);
 
   useFrame(() => {
     // Subtle animation of cables - small vibrations
@@ -111,7 +112,7 @@ export function CyberpunkFloorCables() {
         { pos: [1, 0, 1.5], color: "#ff00ff" },
         { pos: [-1.5, 0, 2], color: "#ff6600" },
       ].map((anchor, i) => (
-        <mesh key={i} position={anchor.pos}>
+        <mesh key={i} position={anchor.pos as [number, number, number]}>
           <boxGeometry args={[0.08, 0.02, 0.08]} />
           <meshStandardMaterial
             color={anchor.color}

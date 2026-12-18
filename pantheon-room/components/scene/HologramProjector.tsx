@@ -3,10 +3,10 @@ import { useRef } from "react";
 import * as THREE from "three";
 
 export function HologramProjector() {
-  return null;
+  const projectorRef = useRef<THREE.Group>(null);
   const holoGroupRef = useRef<THREE.Group>(null);
   const panelRef = useRef<THREE.InstancedMesh>(null);
-  const scanLinesRef = useRef<THREE.Mesh>(null);
+  const scanLinesRef = useRef<THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>>(null);
 
   useFrame(({ clock }) => {
     if (holoGroupRef.current) {

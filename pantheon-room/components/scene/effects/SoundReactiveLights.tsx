@@ -1,22 +1,12 @@
 import { useFrame } from "@react-three/fiber";
-import { useRef, useEffect, useState } from "react";
+import { useRef } from "react";
 import * as THREE from "three";
+import { useAudioStore } from "../../../stores/audioStore";
 
 export function SoundReactiveLights() {
-  return null;
-  const [isPlaying, setIsPlaying] = useState(false);
+  const isPlaying = useAudioStore((state) => state.status === "playing");
   const intensityRef = useRef(0);
-
-  useEffect(() => {
-    const handleMusicState = (event: Event) => {
-      const customEvent = event as CustomEvent;
-      setIsPlaying(customEvent.detail.isPlaying);
-    };
-
-    window.addEventListener("pantheon:music-state", handleMusicState);
-    return () =>
-      window.removeEventListener("pantheon:music-state", handleMusicState);
-  }, []);
+  const lightsRef = useRef<Array<THREE.PointLight | null>>([]);
 
   useFrame(() => {
     // Smooth intensity falloff
@@ -31,7 +21,7 @@ export function SoundReactiveLights() {
     const finalIntensity = intensityRef.current * pulseAmount;
 
     lightsRef.current.forEach((light) => {
-      light.intensity = finalIntensity;
+      if (light) light.intensity = finalIntensity;
     });
   });
 

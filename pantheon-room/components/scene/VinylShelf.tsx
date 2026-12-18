@@ -3,8 +3,7 @@ import { useRef } from "react";
 import * as THREE from "three";
 
 export function VinylShelf() {
-  return null;
-  const selectedRef = useRef(0);
+  const recordsRef = useRef<THREE.Group>(null);
 
   useFrame(({ clock }) => {
     if (recordsRef.current) {

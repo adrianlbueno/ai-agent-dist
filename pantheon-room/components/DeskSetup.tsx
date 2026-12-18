@@ -1,5 +1,5 @@
-import { DjSet } from "./scene/DjSet";
-import { InteractiveSpeaker } from "./scene/InteractiveSpeaker";
+import { DjSet } from "./scene/interactive/DjSet";
+import { InteractiveSpeaker } from "./scene/interactive/InteractiveSpeaker";
 import { Html } from "@react-three/drei";
 export function DeskSetup() {
   return (
@@ -16,7 +16,7 @@ export function DeskSetup() {
         </mesh>
       ))}
 
-      {[-0.55, 0.55].map((x, index) => (
+      {[-0.55, 0.55].map((x) => (
         <group key={x} position={[x, 1.25, -0.25]}>
           {/* Monitor body */}
           <mesh castShadow receiveShadow>

@@ -3,7 +3,9 @@ import { useRef } from "react";
 import * as THREE from "three";
 
 export function PlantCactusSystem() {
-  return null;
+  const plant1Ref = useRef<THREE.Group>(null);
+  const plant2Ref = useRef<THREE.Group>(null);
+  const plant3Ref = useRef<THREE.Group>(null);
 
   useFrame(({ clock }) => {
     // Gentle sway for all plants
