@@ -21,8 +21,8 @@
 
 .panel[data-state="speaking"] { --accent: #e2a2ff; }
 .panel[data-state="error"] { --accent: #ff9a9a; border-color: #ff9a9a66; }
-.panel[data-state="thinking"] .heading strong::after,
-.panel[data-state="speaking"] .heading strong::after {
+.panel[data-state="thinking"] .header strong::after,
+.panel[data-state="speaking"] .header strong::after {
   display: inline-block;
   width: 6px;
   height: 6px;
@@ -33,7 +33,7 @@
   border-radius: 50%;
   box-shadow: 0 0 9px var(--accent);
 }
-.panel[data-state="thinking"] .heading strong::after { animation: pulse 1.2s ease-in-out infinite; }
+.panel[data-state="thinking"] .header strong::after { animation: pulse 1.2s ease-in-out infinite; }
 
 .header, .footer, .composer { display: flex; align-items: center; gap: 8px; }
 .header { justify-content: space-between; gap: 16px; }
@@ -94,5 +94,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cursor, .panel[data-state="thinking"] .heading strong::after { animation: none; }
+  .cursor, .panel[data-state="thinking"] .header strong::after { animation: none; }
 }
