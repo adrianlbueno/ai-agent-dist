@@ -16,6 +16,9 @@ import { WomanStatue, type CharacterReader } from "./scene/interactive/WomanStat
 import { ProgrammingChair } from "./scene/objects/ProgrammingChair";
 import { Couch } from "./scene/objects/Couch";
 import { CoffeeTable } from "./scene/objects/CoffeeTable";
+import { Bookshelf } from "./scene/objects/Bookshelf";
+import { ReadingNook } from "./scene/objects/ReadingNook";
+import { PlantCactusSystem } from "./scene/PlantCactusSystem";
 import { PandaPoster } from "./PandaPoster";
 import { EcuadorFlag } from "./scene/objects/EcuadorFlag";
 import { CyberpunkWindow } from "./scene/environment/CyberpunkWindow";
@@ -244,6 +247,9 @@ export function PantheonRoom() {
         <ProgrammingChair />
         <Couch />
         <CoffeeTable />
+        <Bookshelf />
+        <ReadingNook />
+        <PlantCactusSystem />
         <NeonLights output={output} enabled={enabled} />
 
         {enabled && !reducedMotion && (

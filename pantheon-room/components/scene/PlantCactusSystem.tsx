@@ -2,6 +2,8 @@ import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import * as THREE from "three";
 
+const plantBaseX = [-3, 3, -2.5];
+
 export function PlantCactusSystem() {
   const plant1Ref = useRef<THREE.Group>(null);
   const plant2Ref = useRef<THREE.Group>(null);
@@ -13,7 +15,7 @@ export function PlantCactusSystem() {
       if (plantRef.current) {
         plantRef.current.rotation.z =
           Math.sin(clock.getElapsedTime() * 0.4 + idx * 0.5) * 0.05;
-        plantRef.current.position.x +=
+        plantRef.current.position.x = plantBaseX[idx] +
           Math.sin(clock.getElapsedTime() * 0.2 + idx * 0.7) * 0.002;
       }
     });
