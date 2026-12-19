@@ -1,12 +1,20 @@
 import { Html } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useRef } from "react";
+import { useEffect, useImperativeHandle, useRef, type Ref } from "react";
 import * as THREE from "three";
 import { useAudioStore } from "../../../stores/audioStore";
 
 import { AssistantState } from "@/components/ai/features/ai/types";
 
+export type CharacterReader = () => {
+  x: number;
+  y: number;
+  z: number;
+  dancing: boolean;
+} | null;
+
 type Props = {
+  readerRef: Ref<CharacterReader>;
   onInteract: () => void;
   assistantState: AssistantState;
 };
@@ -30,9 +38,18 @@ const STATE_VISUALS = {
   },
 };
 
-export function WomanStatue({ onInteract, assistantState }: Props) {
+export function WomanStatue({ onInteract, assistantState, readerRef }: Props) {
   const womanRef = useRef<THREE.Group>(null);
   const lightRef = useRef<THREE.PointLight>(null);
+
+  // Sample the rendered pose only when a conversation turn starts.
+  const dancing = useRef(false);
+  useImperativeHandle(readerRef, () => () => {
+    const woman = womanRef.current;
+    if (!woman) return null;
+    const { x, y, z } = woman.position;
+    return { x, y, z, dancing: dancing.current };
+  }, []);
 
   const keys = useRef({
     forward: false,
@@ -120,6 +137,7 @@ export function WomanStatue({ onInteract, assistantState }: Props) {
     if (keys.current.right) woman.position.x += speed * delta;
 
     // Assistant animations take priority over dancing.
+    dancing.current = false;
     if (isSpeaking) {
       woman.rotation.y = Math.sin(time * 2) * 0.06;
       woman.position.y = Math.abs(Math.sin(time * 3)) * 0.025;
@@ -127,6 +145,7 @@ export function WomanStatue({ onInteract, assistantState }: Props) {
       woman.rotation.y = 0;
       woman.position.y = 0;
     } else if (isDancing) {
+      dancing.current = true;
       woman.rotation.y = Math.sin(time * 4) * 0.25;
       woman.position.y = Math.abs(Math.sin(time * 6)) * 0.08;
     } else {

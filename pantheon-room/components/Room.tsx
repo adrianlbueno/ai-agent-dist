@@ -12,15 +12,18 @@ import { AndeanPoster } from "./AndeanPoster";
 import { Bed } from "./scene/objects/Bed";
 import { NeonLights, NeonFixtures } from "./scene/environment/NeonLights";
 import { MushroomLampDesk } from "./scene/interactive/MushroomLamp";
-import { WomanStatue } from "./scene/interactive/WomanStatue";
+import { WomanStatue, type CharacterReader } from "./scene/interactive/WomanStatue";
 import { ProgrammingChair } from "./scene/objects/ProgrammingChair";
 import { Couch } from "./scene/objects/Couch";
 import { CoffeeTable } from "./scene/objects/CoffeeTable";
 import { PandaPoster } from "./PandaPoster";
 import { EcuadorFlag } from "./scene/objects/EcuadorFlag";
 import { CyberpunkWindow } from "./scene/environment/CyberpunkWindow";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { audioController } from "../features/audio/audioController";
+import { useAudioStore } from "../stores/audioStore";
+import { SYSTEM_PROMPT } from "./ai/features/ai/personality";
+import { buildSystemPrompt } from "./ai/features/ai/context/buildSystemPrompt";
 import { useAssistant } from "./ai/features/ai/hooks/useAssistant";
 import { AssistantPanel } from "./ai/features/ai/components/AssistantPanel";
 
@@ -137,7 +140,7 @@ export function PantheonRoom() {
   const [choice, setChoice] = useState<boolean | null>(null);
   const [reducedMotion, setReducedMotion] = useState(true);
 
-  const assistant = useAssistant();
+  const readCharacter = useRef<CharacterReader>(null);
   const [assistantOpen, setAssistantOpen] = useState(false);
 
   useEffect(() => {
@@ -149,6 +152,13 @@ export function PantheonRoom() {
   }, []);
   useEffect(() => () => audioController.dispose(), []);
   const enabled = choice ?? !reducedMotion;
+  const assistant = useAssistant(() =>
+    buildSystemPrompt(SYSTEM_PROMPT, {
+      audio: useAudioStore.getState(),
+      reactiveLights: enabled,
+      character: readCharacter.current?.() ?? null,
+    })
+  );
   return (
     <div className={styles.studio}>
       <button
@@ -216,6 +226,7 @@ export function PantheonRoom() {
         <Bed />
         <MushroomLampDesk />
         <WomanStatue
+          readerRef={readCharacter}
           onInteract={() => setAssistantOpen(true)}
           assistantState={assistant.state}
         />
