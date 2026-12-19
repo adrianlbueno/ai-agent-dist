@@ -1,10 +1,11 @@
 'use client';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { Movement } from '@/features/navigation/movement.mjs';
 import type { AssistantState, Message } from '../types';
 import { chat } from '../services/ollamaService';
 import { speak } from '../services/kokoroService';
 
-export function useAssistant(getSystemPrompt: () => string) {
+export function useAssistant(getSystemPrompt: () => string, movement: Movement) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [state, setState] = useState<AssistantState>('idle');
   const [draft, setDraft] = useState('');
@@ -80,7 +81,9 @@ export function useAssistant(getSystemPrompt: () => string) {
       setDraft('');
       setError('');
       setState('thinking');
-      const answer = await chat([{ role: 'system', content: systemPrompt }, ...next.slice(-12)], signal,
+      // Only direct, allowlisted user commands bypass the language model.
+      const response = movement.command(text);
+      const answer = response ?? await chat([{ role: 'system', content: systemPrompt }, ...next.slice(-12)], signal,
         value => { if (current()) setDraft(value); });
       if (!current()) return;
       history.current = [...next, { role: 'assistant', content: answer }];
@@ -109,6 +112,11 @@ export function useAssistant(getSystemPrompt: () => string) {
     }
   }
 
+  function halt() {
+    movement.stop();
+    stop();
+  }
+
   return { messages, state, draft, caption: draft || caption, error, autoSpeak, setAutoSpeak,
-    send, stop, analyser, micKey, startListening, finishListening };
+    send, stop, halt, analyser, micKey, startListening, finishListening };
 }

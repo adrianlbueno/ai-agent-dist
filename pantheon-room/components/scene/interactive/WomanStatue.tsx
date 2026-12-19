@@ -4,6 +4,7 @@ import { useEffect, useImperativeHandle, useRef, type Ref } from "react";
 import * as THREE from "three";
 import { useAudioStore } from "../../../stores/audioStore";
 
+import { displayX, displayZ, type Movement } from "../../../features/navigation/movement.mjs";
 import styles from "./AdaBubble.module.css";
 import type { AssistantState } from "@/components/ai/features/ai/types";
 
@@ -12,9 +13,15 @@ export type CharacterReader = () => {
   y: number;
   z: number;
   dancing: boolean;
+  walking: boolean;
+  seated: boolean;
+  roaming: boolean;
+  destination: string | null;
 } | null;
 
 type Props = {
+  movement: Movement;
+  reduced: boolean;
   readerRef: Ref<CharacterReader>;
   onInteract: () => void;
   assistantState: AssistantState;
@@ -40,8 +47,12 @@ const STATE_VISUALS = {
   },
 };
 
-export function WomanStatue({ onInteract, assistantState, readerRef, caption }: Props) {
+export function WomanStatue({ onInteract, assistantState, readerRef, caption, movement, reduced }: Props) {
   const womanRef = useRef<THREE.Group>(null);
+  const leftHip = useRef<THREE.Group>(null);
+  const rightHip = useRef<THREE.Group>(null);
+  const leftKnee = useRef<THREE.Group>(null);
+  const rightKnee = useRef<THREE.Group>(null);
   const lightRef = useRef<THREE.PointLight>(null);
 
   // Sample the rendered pose only when a conversation turn starts.
@@ -50,8 +61,9 @@ export function WomanStatue({ onInteract, assistantState, readerRef, caption }: 
     const woman = womanRef.current;
     if (!woman) return null;
     const { x, y, z } = woman.position;
-    return { x, y, z, dancing: dancing.current };
-  }, []);
+    const { walking, seated, roaming, destination } = movement.pose;
+    return { x, y, z, dancing: dancing.current, walking, seated: seated === 1, roaming, destination };
+  }, [movement]);
 
   const keys = useRef({
     forward: false,
@@ -83,6 +95,11 @@ export function WomanStatue({ onInteract, assistantState, readerRef, caption }: 
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        movement.stop();
+        resetKeys();
+        return;
+      }
       const target = e.target;
 
       if (
@@ -123,43 +140,43 @@ export function WomanStatue({ onInteract, assistantState, readerRef, caption }: 
       window.removeEventListener("focusin", resetKeys);
       resetKeys();
     };
-  }, []);
+  }, [movement]);
 
   useFrame((state, delta) => {
     const woman = womanRef.current;
 
     if (!woman) return;
 
-    const speed = 1.5;
     const time = state.clock.elapsedTime;
-
-    if (keys.current.forward) woman.position.z -= speed * delta;
-    if (keys.current.backward) woman.position.z += speed * delta;
-    if (keys.current.left) woman.position.x -= speed * delta;
-    if (keys.current.right) woman.position.x += speed * delta;
-
-    // Keep dancing during push-to-talk so spoken questions sample the visible dance.
-    dancing.current = false;
-    if (isSpeaking) {
-      woman.rotation.y = Math.sin(time * 2) * 0.06;
-      woman.position.y = Math.abs(Math.sin(time * 3)) * 0.025;
-    } else if (isThinking) {
-      woman.rotation.y = 0;
-      woman.position.y = 0;
-    } else if (isDancing) {
-      dancing.current = true;
-      woman.rotation.y = Math.sin(time * 4) * 0.25;
-      woman.position.y = Math.abs(Math.sin(time * 6)) * 0.08;
-    } else {
-      woman.rotation.y = 0;
-      woman.position.y = 0;
+    const held = keys.current;
+    movement.step(delta, Number(held.right) - Number(held.left),
+      Number(held.backward) - Number(held.forward),
+      assistantState === "idle" || assistantState === "error", reduced);
+    const pose = movement.pose;
+    const { seated, walking, stride } = pose;
+    const swing = walking && !reduced ? Math.sin(stride) : 0;
+    // Bend the hips forward and fold the lower legs back onto the cushion edge.
+    // Limit the trailing foot to the planner's 0.24-unit clearance.
+    const bend = -Math.PI * 0.5 * seated;
+    if (leftHip.current && rightHip.current && leftKnee.current && rightKnee.current) {
+      leftHip.current.rotation.x = bend + swing * 0.12;
+      rightHip.current.rotation.x = bend - swing * 0.12;
+      leftKnee.current.rotation.x = -bend + Math.max(0, swing) * 0.035;
+      rightKnee.current.rotation.x = -bend + Math.max(0, -swing) * 0.035;
     }
+    const standing = !walking && seated === 0;
+    dancing.current = standing && isDancing && !isThinking && !isSpeaking && !reduced;
+    const dance = dancing.current;
+    const talk = standing && isSpeaking && !reduced;
+    woman.rotation.y = pose.yaw + (dance ? Math.sin(time * 4) * 0.25 : talk ? Math.sin(time * 2) * 0.06 : 0);
+    const lift = dance ? Math.abs(Math.sin(time * 6)) * 0.08 :
+      talk ? Math.abs(Math.sin(time * 3)) * 0.025 : Math.abs(swing) * 0.025;
+    woman.position.set(displayX(pose), lift - seated * 0.17, displayZ(pose));
 
-    // Reactive light based on assistant state.
     if (lightRef.current) {
-      if (isThinking) {
+      if (isThinking && !reduced) {
         lightRef.current.intensity = 1.5 + Math.sin(time * 3) * 0.5;
-      } else if (isSpeaking) {
+      } else if (isSpeaking && !reduced) {
         lightRef.current.intensity = 1.8 + Math.sin(time * 8) * 0.4;
       } else {
         lightRef.current.intensity = 1.2;
@@ -168,10 +185,26 @@ export function WomanStatue({ onInteract, assistantState, readerRef, caption }: 
   });
 
   return (
-    <group ref={womanRef} position={[1.5, 0, 1]}>
+    <group ref={womanRef} position={[2.4, 0, 1]}>
+      {[-1, 1].map(side => (
+        <group key={side} position={[side * 0.1, 0.94, 0]}
+          ref={side < 0 ? leftHip : rightHip}
+          onClick={event => { event.stopPropagation(); onInteract(); }}>
+          <mesh position={[0, -0.23, 0]} castShadow>
+            <capsuleGeometry args={[0.09, 0.46, 6, 12]} />
+            <meshStandardMaterial color="#ff99cc" emissive={visual.color} emissiveIntensity={0.3} />
+          </mesh>
+          <group position={[0, -0.46, 0]} ref={side < 0 ? leftKnee : rightKnee}>
+            <mesh position={[0, -0.2, 0]} castShadow>
+              <capsuleGeometry args={[0.08, 0.4, 6, 12]} />
+              <meshStandardMaterial color="#ee91c6" emissive={visual.color} emissiveIntensity={0.25} />
+            </mesh>
+          </group>
+        </group>
+      ))}
       {/* Body */}
       <mesh
-        position={[0, 1, 0]}
+        position={[0, 1.29, 0]}
         castShadow
         receiveShadow
         onClick={(event) => {
@@ -179,7 +212,7 @@ export function WomanStatue({ onInteract, assistantState, readerRef, caption }: 
           onInteract();
         }}
       >
-        <capsuleGeometry args={[0.22, 1.1, 8, 16]} />
+        <capsuleGeometry args={[0.22, 0.52, 8, 16]} />
 
         <meshStandardMaterial
           color="#ff99cc"

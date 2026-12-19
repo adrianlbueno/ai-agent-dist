@@ -3,7 +3,7 @@ import type { useAudioStore } from "@/stores/audioStore";
 type StudioState = {
   audio: Pick<ReturnType<typeof useAudioStore.getState>, "source" | "status" | "volume" | "muted">;
   reactiveLights: boolean;
-  character: { x: number; y: number; z: number; dancing: boolean } | null;
+  character: { x: number; y: number; z: number; dancing: boolean; walking: boolean; seated: boolean; roaming: boolean; destination: string | null } | null;
 };
 
 // Floor-plane anchors in scene units. Keep in sync with the static scene groups.
@@ -35,6 +35,10 @@ export function getEnvironmentSnapshot({ audio, reactiveLights, character }: Stu
     ada: character && {
       positionXYZ: [round(character.x), round(character.y), round(character.z)],
       dancing: character.dancing,
+      walking: character.walking,
+      seated: character.seated,
+      roaming: character.roaming,
+      destination: character.destination,
     },
     music: {
       status: audio.status,
@@ -55,6 +59,7 @@ export function buildSystemPrompt(personality: string, state: StudioState) {
     "Objects are sorted by horizontal distance from you to their anchors in scene units. Null means unknown.",
     "Music plays only when status is playing. Muting does not stop playback. Playback triggers dancing when free to dance.",
     "Reactive lights are a setting. Individual lamp state, track names and the user's position are unknown.",
+    "You can explain how to use Move Ada or say 'explore the studio', 'go to the DJ deck', 'sit on the couch', 'stand up' or 'stop moving'. Only the app executes those commands. A destination is a plan, not an arrival.",
     "Speak naturally. Mention only relevant details and never claim you changed anything.",
     JSON.stringify(getEnvironmentSnapshot(state)),
   ].join("\n");

@@ -1,6 +1,7 @@
 'use client';
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { useAssistant } from '../hooks/useAssistant';
+import { places } from '@/features/navigation/movement.mjs';
 import { PushToTalk } from './PushToTalk';
 import { VoiceWave } from './VoiceWave';
 import styles from './AssistantPanel.module.css';
@@ -43,8 +44,8 @@ export function AssistantPanel({ assistant, minimized, onToggle, onClose }: Prop
             ? 'Preparing voice' : state}</small>
         </div>
         <VoiceWave analyser={analyser} />
-        {minimized && busy && <button type="button" className={styles.stop}
-          onClick={assistant.stop}>Stop</button>}
+        {minimized && <button type="button" className={styles.stop}
+          onClick={assistant.halt}>Stop</button>}
         <button type="button" className={styles.iconButton} aria-expanded={!minimized}
           aria-label={minimized ? 'Expand chat' : 'Minimize chat'}
           disabled={state === 'listening'} onClick={onToggle}>
@@ -73,6 +74,22 @@ export function AssistantPanel({ assistant, minimized, onToggle, onClose }: Prop
           </p>}
         </div>
         {error && <p role="alert" className={styles.error}>{error}</p>}
+        <div className={styles.composer}>
+          <select aria-label="Move Ada" disabled={busy} value=""
+            style={{ width: '100%', color: '#b8ede9', background: '#11182a', padding: 8, borderRadius: 9 }}
+            onChange={event => {
+              if (!event.target.value) return;
+              follow.current = true;
+              void assistant.send(event.target.value);
+            }}>
+            <option value="" disabled>Move Ada…</option>
+            <option value="Explore the studio">Explore until stopped</option>
+            <option value="Sit on the couch">Sit on the couch</option>
+            <option value="Stand up">Stand up</option>
+            {Object.keys(places).map(place =>
+              <option key={place} value={'Go to the ' + place}>Go to the {place}</option>)}
+          </select>
+        </div>
         <form className={styles.composer} onSubmit={event => { event.preventDefault(); submit(); }}>
           <input aria-label="Message Ada" value={input} onChange={event => setInput(event.target.value)}
             placeholder={state === 'listening' ? 'Listening…' : 'Talk to Ada…'} />
@@ -88,7 +105,7 @@ export function AssistantPanel({ assistant, minimized, onToggle, onClose }: Prop
               if (text) follow.current = true;
               assistant.finishListening(text, reason);
             }} />
-          <button type="button" className={styles.stop} disabled={!busy} onClick={assistant.stop}>Stop</button>
+          <button type="button" className={styles.stop} title="Stop movement, microphone and speech" onClick={assistant.halt}>Stop</button>
         </footer>
       </div>
     </section>

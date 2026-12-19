@@ -24,6 +24,7 @@ import { audioController } from "../features/audio/audioController";
 import { useAudioStore } from "../stores/audioStore";
 import { SYSTEM_PROMPT } from "./ai/features/ai/personality";
 import { buildSystemPrompt } from "./ai/features/ai/context/buildSystemPrompt";
+import { createMovement } from "../features/navigation/movement.mjs";
 import { useAssistant } from "./ai/features/ai/hooks/useAssistant";
 import { AssistantPanel } from "./ai/features/ai/components/AssistantPanel";
 
@@ -140,6 +141,7 @@ export function PantheonRoom() {
   const [choice, setChoice] = useState<boolean | null>(null);
   const [reducedMotion, setReducedMotion] = useState(true);
 
+  const [movement] = useState(createMovement);
   const readCharacter = useRef<CharacterReader>(null);
   const [chatMode, setChatMode] = useState<"closed" | "open" | "mini">("closed");
 
@@ -157,7 +159,7 @@ export function PantheonRoom() {
       audio: useAudioStore.getState(),
       reactiveLights: enabled,
       character: readCharacter.current?.() ?? null,
-    })
+    }), movement
   );
   return (
     <div className={styles.studio}>
@@ -231,6 +233,8 @@ export function PantheonRoom() {
         <Bed />
         <MushroomLampDesk />
         <WomanStatue
+          movement={movement}
+          reduced={reducedMotion}
           readerRef={readCharacter}
           onInteract={() => setChatMode("open")}
           caption={assistant.caption}
