@@ -12,7 +12,10 @@ import { AndeanPoster } from "./AndeanPoster";
 import { Bed } from "./scene/objects/Bed";
 import { NeonLights, NeonFixtures } from "./scene/environment/NeonLights";
 import { MushroomLampDesk } from "./scene/interactive/MushroomLamp";
-import { WomanStatue, type CharacterReader } from "./scene/interactive/WomanStatue";
+import {
+  WomanStatue,
+  type CharacterReader,
+} from "./scene/interactive/WomanStatue";
 import { ProgrammingChair } from "./scene/objects/ProgrammingChair";
 import { Couch } from "./scene/objects/Couch";
 import { CoffeeTable } from "./scene/objects/CoffeeTable";
@@ -146,7 +149,9 @@ export function PantheonRoom() {
 
   const [movement] = useState(createMovement);
   const readCharacter = useRef<CharacterReader>(null);
-  const [chatMode, setChatMode] = useState<"closed" | "open" | "mini">("closed");
+  const [chatMode, setChatMode] = useState<"closed" | "open" | "mini">(
+    "closed",
+  );
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -157,13 +162,16 @@ export function PantheonRoom() {
   }, []);
   useEffect(() => () => audioController.dispose(), []);
   const enabled = choice ?? !reducedMotion;
-  const assistant = useAssistant(() =>
-    buildSystemPrompt(SYSTEM_PROMPT, {
-      audio: useAudioStore.getState(),
-      reactiveLights: enabled,
-      character: readCharacter.current?.() ?? null,
-    }), movement
+  const assistant = useAssistant(
+    () =>
+      buildSystemPrompt(SYSTEM_PROMPT, {
+        audio: useAudioStore.getState(),
+        reactiveLights: enabled,
+        character: readCharacter.current?.() ?? null,
+      }),
+    movement,
   );
+
   return (
     <div className={styles.studio}>
       <button
@@ -233,7 +241,7 @@ export function PantheonRoom() {
         />
 
         <Room reduced={reducedMotion} />
-        <Bed />
+        {/* <Bed /> */}
         <MushroomLampDesk />
         <WomanStatue
           movement={movement}
@@ -249,7 +257,7 @@ export function PantheonRoom() {
         <CoffeeTable />
         <Bookshelf />
         <ReadingNook />
-        <PlantCactusSystem />
+        {/* <PlantCactusSystem /> */}
         <NeonLights output={output} enabled={enabled} />
 
         {enabled && !reducedMotion && (
