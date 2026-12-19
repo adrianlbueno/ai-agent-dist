@@ -1,0 +1,14 @@
+button.mic[type="button"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 8px;
+  color: #80ffe9;
+  background: #19333b;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+button.mic[aria-pressed="true"] { color: #091525; background: #80ffe9; }

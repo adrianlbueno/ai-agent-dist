@@ -141,7 +141,7 @@ export function PantheonRoom() {
   const [reducedMotion, setReducedMotion] = useState(true);
 
   const readCharacter = useRef<CharacterReader>(null);
-  const [assistantOpen, setAssistantOpen] = useState(false);
+  const [chatMode, setChatMode] = useState<"closed" | "open" | "mini">("closed");
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -190,10 +190,15 @@ export function PantheonRoom() {
         <AudioMonitor output={output} enabled={enabled} />
       )}
 
-      {assistantOpen && (
+      {chatMode !== "closed" && (
         <AssistantPanel
           assistant={assistant}
-          onClose={() => setAssistantOpen(false)}
+          minimized={chatMode === "mini"}
+          onToggle={() => setChatMode(chatMode === "mini" ? "open" : "mini")}
+          onClose={() => {
+            assistant.stop();
+            setChatMode("closed");
+          }}
         />
       )}
 
@@ -227,7 +232,8 @@ export function PantheonRoom() {
         <MushroomLampDesk />
         <WomanStatue
           readerRef={readCharacter}
-          onInteract={() => setAssistantOpen(true)}
+          onInteract={() => setChatMode("open")}
+          caption={assistant.caption}
           assistantState={assistant.state}
         />
         <DeskSetup onSelect={setPanel} />

@@ -96,3 +96,22 @@
 @media (prefers-reduced-motion: reduce) {
   .cursor, .panel[data-state="thinking"] .header strong::after { animation: none; }
 }
+
+.panel[data-state="listening"] { --accent: #80deff; }
+.header { gap: 5px; }
+.heading { flex: 1; }
+.heading small { margin-top: 2px; overflow-wrap: anywhere; }
+.heading strong { margin-top: 0; }
+.panel .iconButton { min-width: 36px; font-size: 19px; background: #ffffff09; }
+.panel[data-mini="true"] { width: fit-content; min-width: min(187px, 85vw); padding: 8px; }
+.panel[data-mini="true"] .heading { min-width: 72px; }
+.panel[data-mini="true"] .iconButton[aria-expanded] { font: 12px monospace; }
+.body { min-height: 0; overflow-y: auto; }
+.messages { overflow-anchor: none; }
+.footer, .header { flex-wrap: wrap; }
+.error { overflow-wrap: anywhere; }
+@media (max-height: 440px) {
+  .panel { bottom: 60px; max-height: calc(100dvh - 68px); padding: 8px; }
+  .messages { margin: 4px 0; max-height: 22dvh; min-height: 44px; }
+  .footer, .composer { padding-top: 4px; }
+}

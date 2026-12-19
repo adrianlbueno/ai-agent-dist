@@ -1,40 +1,96 @@
 'use client';
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { useAssistant } from '../hooks/useAssistant';
+import { PushToTalk } from './PushToTalk';
+import { VoiceWave } from './VoiceWave';
 import styles from './AssistantPanel.module.css';
 
-type Props = { assistant: ReturnType<typeof useAssistant>; onClose: () => void };
+type Props = {
+  assistant: ReturnType<typeof useAssistant>;
+  minimized: boolean;
+  onToggle: () => void;
+  onClose: () => void;
+};
 
-export function AssistantPanel({ assistant, onClose }: Props) {
+export function AssistantPanel({ assistant, minimized, onToggle, onClose }: Props) {
   const [input, setInput] = useState('');
-  const busy = assistant.state === 'thinking' || assistant.state === 'speaking';
-  return <section aria-label="Ada conversation" className={styles.panel} data-state={assistant.state}>
-    <header className={styles.header}>
-      <div>
-        <small>AI ASSISTANT / {assistant.state}</small>
-        <strong>Ada</strong>
+  const log = useRef<HTMLDivElement>(null);
+  const follow = useRef(true);
+  const { messages, draft, state, error, analyser } = assistant;
+  const replying = state === 'thinking' || state === 'speaking';
+  const busy = replying || state === 'listening';
+
+  // Follow streamed tokens only while the reader is at the bottom.
+  useLayoutEffect(() => {
+    const node = log.current;
+    if (node && !minimized && follow.current) node.scrollTop = node.scrollHeight;
+  }, [messages, draft, minimized, error]);
+
+  function submit() {
+    if (busy || !input.trim()) return;
+    follow.current = true;
+    void assistant.send(input);
+    setInput('');
+  }
+
+  return (
+    <section aria-label="Ada conversation" className={styles.panel}
+      data-state={state} data-mini={minimized}>
+      <header className={styles.header}>
+        <div className={styles.heading}>
+          <strong>Ada</strong>
+          <small role="status">{state === 'thinking' && assistant.caption && !draft
+            ? 'Preparing voice' : state}</small>
+        </div>
+        <VoiceWave analyser={analyser} />
+        {minimized && busy && <button type="button" className={styles.stop}
+          onClick={assistant.stop}>Stop</button>}
+        <button type="button" className={styles.iconButton} aria-expanded={!minimized}
+          aria-label={minimized ? 'Expand chat' : 'Minimize chat'}
+          disabled={state === 'listening'} onClick={onToggle}>
+          {minimized ? 'Open' : '−'}
+        </button>
+        <button type="button" className={styles.iconButton} aria-label="Close chat"
+          onClick={onClose}>×</button>
+      </header>
+      <div hidden={minimized} className={styles.body}>
+        <div ref={log} role="log" tabIndex={0} aria-label="Conversation history"
+          aria-live="polite" aria-busy={!!draft} className={styles.messages}
+          onScroll={({ currentTarget: node }) => {
+            follow.current = node.scrollHeight - node.clientHeight - node.scrollTop < 24;
+          }}>
+          {!messages.length && <p className={styles.empty}>Ask Ada about the room, music, or anything else.</p>}
+          {messages.map((m, i) => (
+            <p key={i} className={styles.message + ' ' +
+              (m.role === 'user' ? styles.userMessage : styles.assistantMessage)}>
+              <span className={styles.author}>{m.role === 'user' ? 'You' : 'Ada'}</span>
+              <span className={styles.content}>{m.content}</span>
+            </p>
+          ))}
+          {draft && <p className={styles.message + ' ' + styles.assistantMessage} aria-hidden="true">
+            <span className={styles.author}>Ada</span>
+            <span className={styles.content}>{draft}<span className={styles.cursor} /></span>
+          </p>}
+        </div>
+        {error && <p role="alert" className={styles.error}>{error}</p>}
+        <form className={styles.composer} onSubmit={event => { event.preventDefault(); submit(); }}>
+          <input aria-label="Message Ada" value={input} onChange={event => setInput(event.target.value)}
+            placeholder={state === 'listening' ? 'Listening…' : 'Talk to Ada…'} />
+          <button disabled={busy || !input.trim()} type="submit">Send</button>
+        </form>
+        <footer className={styles.footer}>
+          <label className={styles.voice}>
+            <input type="checkbox" checked={assistant.autoSpeak}
+              onChange={event => assistant.setAutoSpeak(event.target.checked)} /> Voice
+          </label>
+          <PushToTalk key={assistant.micKey} disabled={replying} onStart={assistant.startListening}
+            onFinish={(text, reason) => {
+              if (text) follow.current = true;
+              assistant.finishListening(text, reason);
+            }} />
+          <button type="button" className={styles.stop} disabled={!busy} onClick={assistant.stop}>Stop</button>
+        </footer>
       </div>
-      <button type="button" className={styles.iconButton} onClick={onClose}>Close</button>
-    </header>
-    <div role="log" aria-live="polite" aria-busy={busy} className={styles.messages}>
-      {assistant.messages.length === 0 && !assistant.draft && <p className={styles.empty}>Ask Ada about the room, music, or anything else.</p>}
-      {assistant.messages.map((m, i) => <p key={i} className={`${styles.message} ${m.role === 'user' ? styles.userMessage : styles.assistantMessage}`}>
-        <span className={styles.author}>{m.role === 'user' ? 'You' : 'Ada'}</span>
-        <span className={styles.content}>{m.content}</span>
-      </p>)}
-      {assistant.draft && <p className={`${styles.message} ${styles.assistantMessage}`}>
-        <span className={styles.author}>Ada</span>
-        <span className={styles.content}>{assistant.draft}<span className={styles.cursor} aria-hidden="true" /></span>
-      </p>}
-    </div>
-    {assistant.error && <p role="alert" className={styles.error}>{assistant.error}</p>}
-    <form className={styles.composer} onSubmit={e => { e.preventDefault(); if (!busy && input.trim()) { void assistant.send(input); setInput(''); } }}>
-      <input aria-label="Message Ada" value={input} onChange={e => setInput(e.target.value)} placeholder="Talk to Ada…" />
-      <button disabled={busy || !input.trim()} type="submit">Send</button>
-    </form>
-    <footer className={styles.footer}>
-      <label className={styles.voice}><input type="checkbox" checked={assistant.autoSpeak} onChange={e => assistant.setAutoSpeak(e.target.checked)} /> Voice</label>
-      <button type="button" className={styles.stop} disabled={!busy} onClick={assistant.stop}>Stop</button>
-    </footer>
-  </section>;
+    </section>
+  );
 }

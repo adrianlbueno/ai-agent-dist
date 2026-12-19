@@ -4,7 +4,8 @@ import { useEffect, useImperativeHandle, useRef, type Ref } from "react";
 import * as THREE from "three";
 import { useAudioStore } from "../../../stores/audioStore";
 
-import { AssistantState } from "@/components/ai/features/ai/types";
+import styles from "./AdaBubble.module.css";
+import type { AssistantState } from "@/components/ai/features/ai/types";
 
 export type CharacterReader = () => {
   x: number;
@@ -17,6 +18,7 @@ type Props = {
   readerRef: Ref<CharacterReader>;
   onInteract: () => void;
   assistantState: AssistantState;
+  caption: string;
 };
 
 const STATE_VISUALS = {
@@ -38,7 +40,7 @@ const STATE_VISUALS = {
   },
 };
 
-export function WomanStatue({ onInteract, assistantState, readerRef }: Props) {
+export function WomanStatue({ onInteract, assistantState, readerRef, caption }: Props) {
   const womanRef = useRef<THREE.Group>(null);
   const lightRef = useRef<THREE.PointLight>(null);
 
@@ -136,12 +138,12 @@ export function WomanStatue({ onInteract, assistantState, readerRef }: Props) {
     if (keys.current.left) woman.position.x -= speed * delta;
     if (keys.current.right) woman.position.x += speed * delta;
 
-    // Assistant animations take priority over dancing.
+    // Keep dancing during push-to-talk so spoken questions sample the visible dance.
     dancing.current = false;
     if (isSpeaking) {
       woman.rotation.y = Math.sin(time * 2) * 0.06;
       woman.position.y = Math.abs(Math.sin(time * 3)) * 0.025;
-    } else if (isThinking || isListening) {
+    } else if (isThinking) {
       woman.rotation.y = 0;
       woman.position.y = 0;
     } else if (isDancing) {
@@ -209,6 +211,11 @@ export function WomanStatue({ onInteract, assistantState, readerRef }: Props) {
 
       {/* Assistant status */}
       <Html position={[0, 2.4, 0]} center>
+        {caption && (
+          <div className={styles.bubble} aria-hidden="true">
+            {caption.length > 150 ? "…" + caption.slice(-147).replace(/^\S+\s+/, "") : caption}
+          </div>
+        )}
         <button
           type="button"
           onClick={onInteract}
